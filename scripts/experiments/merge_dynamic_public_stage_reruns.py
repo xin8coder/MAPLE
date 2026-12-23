@@ -12,6 +12,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from scripts.baselines.persistent_state_lineage import validate_persistent_lineage
+
 
 def main() -> int:
     args = parse_args()
@@ -46,6 +48,7 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     rows_path = out_dir / "dynamic_public_baseline_stage_rows.jsonl"
     merged_rows = [latest[key] for key in sorted(latest)]
+    lineage = validate_persistent_lineage(merged_rows)
     write_jsonl(rows_path, merged_rows)
     summary = {
         "schema_version": "dynamic_public_stage_rerun_merge_summary_v1",
@@ -55,6 +58,7 @@ def main() -> int:
         "rerun_rows_read": overlay_rows,
         "rerun_rows_replaced_existing_keys": replaced,
         "merged_rows": len(merged_rows),
+        "persistent_lineage_states_checked": len(lineage),
         "rows_path": str(rows_path),
         "method_counts": dict(Counter(str(row.get("method") or "") for row in merged_rows)),
         "status_counts": {

@@ -31,6 +31,8 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
+    from scripts.analysis.paper_plot_style import use_paper_font
+    use_paper_font()
     plt.rcParams.update(
         {
             "font.family": "Times New Roman",

@@ -284,6 +284,10 @@ def test_deepseek_trace_records_prompt_and_cache_hit(monkeypatch, tmp_path):
 @pytest.mark.parametrize("hard_timeout", [False, True])
 def test_balance_failure_stops_without_retry_and_preserves_quota_metadata(monkeypatch, hard_timeout):
     import io
+    import multiprocessing
+
+    if hard_timeout and "fork" not in multiprocessing.get_all_start_methods():
+        pytest.skip("the hard timeout uses fork")
     from evo2.agents.llm_client import is_llm_quota_limit_error, llm_quota_limit_record
 
     monkeypatch.setattr(module, "load_dotenv", lambda *a, **k: None)

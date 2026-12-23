@@ -66,7 +66,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--summary-json",
         type=Path,
-        default=ROOT / "outputs/main_dynamic_hv_heatmap_20260715/summary.json",
+        default=ROOT / "outputs/paper_public_evaluation_20260906_persistent_restored/dynamic_heatmap_summary.json",
     )
     parser.add_argument(
         "--summary-tex",
@@ -92,13 +92,11 @@ def parse_args() -> argparse.Namespace:
             / "outputs/liveopt_ablation_llmbackbone_sequential_p007_p009_200x200x10_trace_t11pop_20260714/reference_metrics/reference_stage_metrics.csv",
             ROOT
             / "outputs/liveopt_matched_full_p010_p015_200x200x10_20260714/reference_metrics/reference_stage_metrics.csv",
+            ROOT / "outputs/paper_public_evaluation_20260906_persistent_restored/liveopt_pareto_metrics.csv",
         ]
     if args.public_stage_rows is None:
         args.public_stage_rows = [
-            ROOT
-            / "logs/llm_tests/table2_deepseek_continuation_20260717/merged/dynamic_public_baseline_stage_rows.rescored.jsonl",
-            ROOT
-            / "logs/llm_tests/tss_dynamic_public_persistent_react_final_merged_20260721/dynamic_public_baseline_stage_rows.jsonl",
+            ROOT / "outputs/paper_public_evaluation_20260906_persistent_restored/public_stage_rows.jsonl",
         ]
     return args
 
@@ -243,9 +241,12 @@ def render(
     png_output: Path,
     methods: tuple[tuple[str, str], ...] = METHODS,
 ) -> None:
+    from scripts.analysis.paper_plot_style import use_paper_font
+    use_paper_font()
     plt.rcParams.update(
         {
-            "font.family": "Times New Roman",
+            "font.family": "serif",
+            "font.serif": ["Times New Roman", "Liberation Serif", "DejaVu Serif"],
             "mathtext.fontset": "stix",
             "pdf.fonttype": 42,
             "ps.fonttype": 42,
@@ -270,9 +271,10 @@ def render(
         },
     )
     image = None
+    upper = max(1.0, max(float(np.max(data[key])) for _, key in methods))
     for method_index, (label, key) in enumerate(methods):
         ax = axes[method_index, 0]
-        image = ax.imshow(data[key], vmin=0.0, vmax=1.0, cmap=cmap, interpolation="nearest", aspect="auto")
+        image = ax.imshow(data[key], vmin=0.0, vmax=upper, cmap=cmap, interpolation="nearest", aspect="auto")
         # Every method uses the same top-to-bottom order P001--P015.  Repeating
         # 15 labels inside each very thin block makes them collide, so the
         # figure labels only the method and DS/DM split; the caption gives the
@@ -306,7 +308,7 @@ def render(
     if image is None:
         raise RuntimeError("no heatmap image was rendered")
     colorbar_axis = fig.add_axes([0.735, 0.035, 0.255, 0.050])
-    colorbar = fig.colorbar(image, cax=colorbar_axis, orientation="horizontal", ticks=[0.0, 0.5, 1.0])
+    colorbar = fig.colorbar(image, cax=colorbar_axis, orientation="horizontal", ticks=[0.0, upper / 2, upper])
     colorbar.ax.tick_params(labelsize=4.2, length=1.5, pad=0.7)
     colorbar.outline.set_linewidth(0.35)
 
@@ -330,7 +332,7 @@ def render_summary_tex(
     ]
     for label, _ in methods:
         row = method_summary[label]
-        display = r"\method{}" if label == "LiveOpt" else label
+        display = r"\method{}" if label == "LiveOpt" else label + r"\Adapted{}"
         ds_solve_rate = 100.0 * row["ds"]["solved"] / row["ds"]["cells"]
         dm_solve_rate = 100.0 * row["dm"]["solved"] / row["dm"]["cells"]
         if label == "LiveOpt":

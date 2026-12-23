@@ -569,7 +569,6 @@ def run_episode(args: argparse.Namespace, episode: dict[str, Any], seed_values: 
                     seed=seed,
                     evaluate=stage.project.evaluate,
                     data=stage.project.data,
-                    objective_shift=None,
                 )
                 restart_metadata = dict(restart_metadata)
                 restart_metadata["data_patch"] = (stage.restart_metadata or {}).get("data_patch", {})

@@ -535,7 +535,7 @@ def test_dynamic_fitness_patch_updates_only_requested_slot() -> None:
     stage = runner.update(
         update_id="u002",
         natural_language_update="Double the operating cost objective; data schema and constraints are unchanged.",
-        impact=DynamicUpdateImpact(patch_fitness=True, restart_skill="population_transfer_v1", reason="objective changed"),
+        impact=DynamicUpdateImpact(patch_fitness=True, restart_skill="warm_restart_v1", reason="objective changed"),
         config=EvolutionConfig(population_size=8, generations=1, seed=3, archive_limit=8, structured_initialization=False),
     )
 
@@ -604,15 +604,15 @@ def test_dynamic_update_can_force_restart_skill_for_ablation() -> None:
             "data_update": False,
             "patch_setup": False,
             "patch_fitness": False,
-            "restart_skill": "population_transfer_v1",
-            "reason": "localizer selected transfer",
+            "restart_skill": "full_restart_v1",
+            "reason": "localizer selected full restart",
         },
         force_restart_skill="warm_restart_v1",
         config=EvolutionConfig(population_size=8, generations=1, seed=5, archive_limit=8, structured_initialization=False),
     )
 
     assert stage.impact.restart_skill == "warm_restart_v1"
-    assert stage.impact.raw["original_restart_skill"] == "population_transfer_v1"
+    assert stage.impact.raw["original_restart_skill"] == "full_restart_v1"
     assert stage.impact.raw["restart_policy_override"] is True
     assert stage.restart_metadata["restart_skill"] == "warm_restart_v1"
 
@@ -636,7 +636,7 @@ def test_stateful_record_replaces_lsm_with_fixed_public_output_reuse() -> None:
     stage = runner.update(
         update_id="u002",
         natural_language_update="Revalidate the same public task.",
-        impact=DynamicUpdateImpact(restart_skill="population_transfer_v1", reason="provided control impact"),
+        impact=DynamicUpdateImpact(restart_skill="full_restart_v1", reason="provided control impact"),
         stateful_record=True,
         config=EvolutionConfig(population_size=8, generations=1, seed=5, archive_limit=8, structured_initialization=False),
     )
@@ -674,7 +674,7 @@ def test_stateful_record_and_legacy_no_lsm_are_mutually_exclusive() -> None:
         raise AssertionError("expected mutually exclusive memory controls to fail")
 
 
-def test_restart_seed_builder_coerces_population_to_new_segments() -> None:
+def test_warm_restart_repairs_population_for_new_segments() -> None:
     project = make_project()
     initial = project.run(EvolutionConfig(population_size=10, generations=1, seed=4, archive_limit=10))
     expanded = make_project(
@@ -691,7 +691,7 @@ def test_restart_seed_builder_coerces_population_to_new_segments() -> None:
     )
 
     seeds, metadata = ScaffoldRestartSeedBuilder().build(
-        restart_skill="population_transfer_v1",
+        restart_skill="warm_restart_v1",
         previous_result=initial,
         segments=expanded.segments,
         population_size=6,
@@ -700,69 +700,11 @@ def test_restart_seed_builder_coerces_population_to_new_segments() -> None:
         data=expanded.data,
     )
 
-    assert metadata["restart_skill"] == "population_transfer_v1"
-    assert metadata["source"] == "direct_population_migration"
-    assert metadata["migration_operator"] == "direct_population_migration"
+    assert metadata["restart_skill"] == "warm_restart_v1"
+    assert metadata["source"] == "greedy_repair_from_previous_population"
     assert seeds
     assert all(set(seed["assign"]) == {"A", "B", "C"} for seed in seeds)
     assert all(seed["assign"]["C"] in {"U1", "U2"} for seed in seeds)
-
-
-def test_adaptive_mix_requires_measured_objective_shift() -> None:
-    project = make_project()
-    initial = project.run(EvolutionConfig(population_size=8, generations=1, seed=4, archive_limit=8))
-
-    try:
-        ScaffoldRestartSeedBuilder().build(
-            restart_skill="adaptive_mix_v1",
-            previous_result=initial,
-            segments=project.segments,
-            population_size=8,
-            seed=5,
-            evaluate=project.evaluate,
-            data=project.data,
-        )
-    except ValueError as exc:
-        assert "objective_space_shift" in str(exc)
-    else:
-        raise AssertionError("adaptive mix must not silently fall back to a fixed ratio")
-
-
-def test_population_transfer_is_direct_migration_without_repair() -> None:
-    old_project = make_project(public_context_with_capacity("4", "4"))
-    initial = old_project.run(EvolutionConfig(population_size=18, generations=2, seed=11, archive_limit=18))
-    new_project = make_project(public_context_with_capacity("3", "4"))
-
-    seeds, metadata = ScaffoldRestartSeedBuilder().build(
-        restart_skill="population_transfer_v1",
-        previous_result=initial,
-        segments=new_project.segments,
-        population_size=12,
-        seed=12,
-        evaluate=new_project.evaluate,
-        data=new_project.data,
-    )
-
-    assert metadata["source"] == "direct_population_migration"
-    assert metadata["migration_operator"] == "direct_population_migration"
-    assert metadata["direct_evaluated_count"] > 0
-    assert metadata["repaired_feasible_count"] == 0
-    assert metadata["local_variant_count"] == 0
-    assert 0 < len(seeds) <= 12
-    assert metadata["feasible_seed_count"] == len(filter_feasible_for_test(seeds, new_project))
-
-
-def filter_feasible_for_test(seeds, project):
-    feasible = []
-    for seed in seeds:
-        try:
-            result = project.evaluate(seed, project.data)
-        except Exception:
-            continue
-        is_feasible = result.feasible if hasattr(result, "feasible") else bool(result.get("feasible", True))
-        if is_feasible:
-            feasible.append(seed)
-    return feasible
 
 
 def test_supplied_public_patch_reaches_localizer_workbench_gate_and_ledger(monkeypatch):

@@ -37,6 +37,7 @@ class MOEAConfig:
     hv_samples: int = 0
     record_history: bool = False
     history_interval: int = 5
+    feasibility_first: bool = False
 
 
 GREEN_OBJECTIVES = ["distance", "lateness", "emission"]
@@ -120,7 +121,7 @@ def cloud_stage_reference(
         return _decode_cloud_with_context(decode_context, genome)
 
     def cloud_score(solution: dict[str, Any]) -> dict[str, float]:
-        return _score_cloud_with_context(decode_context, solution, previous_solution)
+        return score_solution(state, solution, previous_solution)
 
     return _run_moea(
         make_random=make_random,
@@ -252,7 +253,7 @@ def _run_moea(
         if config.record_history:
             history.append(_history_row(seed_idx, 0, scored, objective_names))
         for generation in range(1, config.generations + 1):
-            ranks = _rank_map(scored, objective_names)
+            ranks = _rank_map(scored, objective_names, config.feasibility_first)
             crowding = _crowding_map(scored, objective_names)
             offspring: list[dict[str, Any]] = []
             while len(offspring) < config.population_size:
@@ -263,7 +264,7 @@ def _run_moea(
                     child = _mutate(child, rng)
                 offspring.append(child)
             combined = scored + _score_population(offspring, decode, score, objective_names)
-            scored = _select_next_generation(combined, objective_names, config.population_size)
+            scored = _select_next_generation(combined, objective_names, config.population_size, config.feasibility_first)
             if config.record_history and (generation % max(1, config.history_interval) == 0 or generation == config.generations):
                 history.append(_history_row(seed_idx, generation, scored, objective_names))
         all_candidates.extend(scored)
@@ -464,23 +465,23 @@ def _mutate_roster(
     return roster
 
 
-def _rank_map(items: list[dict[str, Any]], objective_names: list[str]) -> dict[int, int]:
+def _rank_map(items: list[dict[str, Any]], objective_names: list[str], feasibility_first: bool = False) -> dict[int, int]:
     if _PYMOO_NDS is not None and np is not None:
-        fronts = _pymoo_fronts(items, objective_names)
+        fronts = _pymoo_fronts(items, objective_names, feasibility_first=feasibility_first)
         ranks: dict[int, int] = {}
         for rank, front in enumerate(fronts):
             for idx in front:
                 ranks[int(idx)] = rank
         return ranks
     ranks: dict[int, int] = {}
-    for rank, front in enumerate(_fast_nondominated_fronts(items, objective_names)):
+    for rank, front in enumerate(_fast_nondominated_fronts(items, objective_names, feasibility_first)):
         for idx in front:
             ranks[idx] = rank
     return ranks
 
 
-def _pymoo_fronts(items: list[dict[str, Any]], objective_names: list[str], n_stop_if_ranked: int | None = None):
-    matrix = np.array([_selection_vector(item, objective_names) for item in items], dtype=float)
+def _pymoo_fronts(items: list[dict[str, Any]], objective_names: list[str], n_stop_if_ranked: int | None = None, feasibility_first: bool = False):
+    matrix = np.array([_selection_vector(item, objective_names, feasibility_first) for item in items], dtype=float)
     return _PYMOO_NDS.do(matrix, n_stop_if_ranked=n_stop_if_ranked)
 
 
@@ -488,17 +489,19 @@ def dominates_vec(a: tuple[float, ...], b: tuple[float, ...]) -> bool:
     return all(x <= y for x, y in zip(a, b)) and any(x < y for x, y in zip(a, b))
 
 
-def _selection_vector(item: dict[str, Any], objective_names: list[str]) -> tuple[float, ...]:
+def _selection_vector(item: dict[str, Any], objective_names: list[str], feasibility_first: bool = False) -> tuple[float, ...]:
     penalty = float(item.get("constraint_penalty", _constraint_penalty(item.get("objectives", {}))))
+    if feasibility_first and penalty > 0:
+        return (penalty, *[float("inf") for _ in objective_names])
     return (penalty, *[float(item["objectives"][name]) for name in objective_names])
 
 
-def _fast_nondominated_fronts(items: list[dict[str, Any]], objective_names: list[str]) -> list[list[int]]:
+def _fast_nondominated_fronts(items: list[dict[str, Any]], objective_names: list[str], feasibility_first: bool = False) -> list[list[int]]:
     """Return NSGA-II nondominated fronts using pairwise domination counts."""
     size = len(items)
     if size == 0:
         return []
-    vectors = [_selection_vector(item, objective_names) for item in items]
+    vectors = [_selection_vector(item, objective_names, feasibility_first) for item in items]
     dominates: list[list[int]] = [[] for _ in range(size)]
     domination_count = [0] * size
     first_front: list[int] = []
@@ -559,10 +562,10 @@ def _tournament(
     return scored[best]
 
 
-def _select_next_generation(items: list[dict[str, Any]], objective_names: list[str], size: int) -> list[dict[str, Any]]:
+def _select_next_generation(items: list[dict[str, Any]], objective_names: list[str], size: int, feasibility_first: bool = False) -> list[dict[str, Any]]:
     if _PYMOO_NDS is not None and np is not None:
         selected: list[dict[str, Any]] = []
-        fronts = _pymoo_fronts(items, objective_names, n_stop_if_ranked=size)
+        fronts = _pymoo_fronts(items, objective_names, n_stop_if_ranked=size, feasibility_first=feasibility_first)
         for front in fronts:
             front_items = [items[int(idx)] for idx in front]
             if len(selected) + len(front_items) <= size:
@@ -574,7 +577,7 @@ def _select_next_generation(items: list[dict[str, Any]], objective_names: list[s
                 break
         return selected[:size]
     selected: list[dict[str, Any]] = []
-    for front_indices in _fast_nondominated_fronts(items, objective_names):
+    for front_indices in _fast_nondominated_fronts(items, objective_names, feasibility_first):
         if len(selected) >= size:
             break
         front = [items[idx] for idx in front_indices]

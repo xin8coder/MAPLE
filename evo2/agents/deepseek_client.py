@@ -466,7 +466,11 @@ class _total_timeout_guard:
         self.seconds = seconds
         self.previous_handler = None
         self.previous_timer = None
-        self.enabled = bool(seconds) and threading.current_thread() is threading.main_thread()
+        self.enabled = (
+            bool(seconds)
+            and hasattr(signal, "SIGALRM")
+            and threading.current_thread() is threading.main_thread()
+        )
 
     def __enter__(self):
         if not self.enabled:

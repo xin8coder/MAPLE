@@ -1,0 +1,2786 @@
+{
+ "id": "P012",
+ "problem": "green_routing",
+ "source": "Green VRP",
+ "multi_objective": true,
+ "objectives": [
+  "distance",
+  "lateness",
+  "emission"
+ ],
+ "request": "Plan same-day delivery routes from a single depot for a small urban fleet. Initial depot, vehicle, and order data are provided in public CSV tables. Use the attached depot, vehicle, order, and policy tables as the source of truth. All active orders should be served once under vehicle capacity. Rows with active=false are public candidate orders that are not served until a later natural-language update explicitly activates them. Later updates may replace public order geometry, demand, time windows, priorities, vehicle emissions, depot coordinates, or carbon policy; all current rows remain public. Optimize three main criteria: travel distance, delivery lateness, and emissions using public policy parameters when present. Also report route disruption and priority-customer penalties as auxiliary diagnostics.\n\nScoring rules:\n- Return a set of trade-off plans. Compare plans using these separate minimization goals, in order: distance, lateness, emission.\n- Feasibility rules: Every active public order row is served exactly once. Only available public vehicles may be used. For each vehicle route, total public demand must not exceed vehicles.capacity. Each nonempty route starts at the current depot at time zero and returns to it after service. Return time must not exceed that vehicle's public shift_end. A vehicle has at most one route. Service starts at the later of arrival and orders.ready, then lasts orders.service. Due times define soft lateness, not hard feasibility.\n- How to compute the score components:\n  * distance: read values from public depot and orders coordinates; formula: sum physical Euclidean distances from the current depot through each route's active orders and back to that depot; congestion never changes distance.\n  * lateness: read values from public orders table; formula: sum(max(0, service_start[order] - orders.due[order])); service_start=max(arrival, orders.ready). Base speed is one coordinate-distance unit per time unit unless a public speed is supplied. A slowdown affects only the leg arriving at its named order. A 25% speed reduction divides that leg's travel time by 0.75. Departure legs and the return to depot are unchanged unless their destination has its own stated slowdown.\n  * emission: read values from public vehicles and policy tables; formula: sum(physical_route_distance[vehicle] * vehicles.emission_rate[vehicle] * policy.carbon_multiplier); charge every traveled leg including the depot return, with no load-dependent or congestion-dependent multiplier.\n- Overall scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- Also report these score components so the plan can be checked: distance, lateness, emission, priority_penalty.\n- Track these as reporting-only quantities, not feasibility rules: priority_penalty, route_disruption.\n- Required plan output format: Return routes as a list of route objects; each route has vehicle as a public vehicle id and orders as the ordered list of public order ids served by that vehicle.\n  Example shape: {'routes': [{'vehicle': 'V1', 'orders': ['O01', 'O03']}]}.\n- For a trade-off set, each candidate must use this plan format: Each archive candidate should contain a solution with routes plus an objectives vector or object for distance, lateness, and emission.\n- Later natural-language updates preserve these objective terms unless they explicitly change a listed public term or public weight.\n- Do not introduce hard constraints that depend on the previous solution or the historical trajectory.",
+ "tables": {
+  "depot": "tables/depot.csv",
+  "vehicles": "tables/vehicles.csv",
+  "orders": "tables/orders.csv",
+  "policy": "tables/policy.csv"
+ },
+ "output_format": {
+  "root_key": "routes",
+  "description": "Return routes as a list of route objects; each route has vehicle as a public vehicle id and orders as the ordered list of public order ids served by that vehicle.",
+  "example": {
+   "routes": [
+    {
+     "vehicle": "V1",
+     "orders": [
+      "O01",
+      "O03"
+     ]
+    }
+   ]
+  },
+  "required_keys": [
+   "routes"
+  ]
+ },
+ "scoring_rules": {
+  "objective_mode": "multi_objective",
+  "solution_cardinality": "pareto_archive",
+  "objective_sense": "minimize_all",
+  "objective_names": [
+   "distance",
+   "lateness",
+   "emission"
+  ],
+  "hard_constraints": [
+   "Every active public order row is served exactly once.",
+   "Only available public vehicles may be used.",
+   "For each vehicle route, total public demand must not exceed vehicles.capacity.",
+   "Each nonempty route starts at the current depot at time zero and returns to it after service. Return time must not exceed that vehicle's public shift_end.",
+   "A vehicle has at most one route. Service starts at the later of arrival and orders.ready, then lasts orders.service. Due times define soft lateness, not hard feasibility."
+  ],
+  "objective_terms": [
+   {
+    "name": "distance",
+    "kind": "pareto_objective",
+    "formula": "sum physical Euclidean distances from the current depot through each route's active orders and back to that depot; congestion never changes distance",
+    "source": "public depot and orders coordinates",
+    "required_diagnostic": true
+   },
+   {
+    "name": "lateness",
+    "kind": "pareto_objective",
+    "formula": "sum(max(0, service_start[order] - orders.due[order])); service_start=max(arrival, orders.ready). Base speed is one coordinate-distance unit per time unit unless a public speed is supplied. A slowdown affects only the leg arriving at its named order. A 25% speed reduction divides that leg's travel time by 0.75. Departure legs and the return to depot are unchanged unless their destination has its own stated slowdown",
+    "source": "public orders table",
+    "required_diagnostic": true
+   },
+   {
+    "name": "emission",
+    "kind": "pareto_objective",
+    "formula": "sum(physical_route_distance[vehicle] * vehicles.emission_rate[vehicle] * policy.carbon_multiplier); charge every traveled leg including the depot return, with no load-dependent or congestion-dependent multiplier",
+    "source": "public vehicles and policy tables",
+    "required_diagnostic": true
+   }
+  ],
+  "scalar_formula": "Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only.",
+  "candidate_archive_format": {
+   "description": "Each archive candidate should contain a solution with routes plus an objectives vector or object for distance, lateness, and emission."
+  },
+  "update_contract": {
+   "preserve_terms_unless_explicitly_changed": true,
+   "data_updates_may_change": [
+    "depot.x",
+    "depot.y",
+    "orders.x",
+    "orders.y",
+    "orders.demand",
+    "orders.ready",
+    "orders.due",
+    "orders.service",
+    "orders.priority",
+    "orders.active",
+    "vehicles.capacity",
+    "vehicles.available",
+    "vehicles.emission_rate",
+    "vehicles.shift_end",
+    "policy.carbon_multiplier",
+    "traffic_zones.order",
+    "traffic_zones.speed_multiplier"
+   ],
+   "history_dependent_hard_constraints_allowed": false
+  },
+  "instruction": "Use assignment/permutation route segments or an equivalent generic encoding; never collapse the three Pareto objectives."
+ },
+ "updates": [
+  {
+   "t": 1,
+   "request": "Existing order O008 becomes a same-day priority delivery: increase its public priority by 2 and tighten its soft due target by 18 minutes. The order set, vehicle set, capacities, and active flags stay unchanged.\n\nKeep the physical distance and emissions formulas unchanged. If I report slower traffic, apply the stated speed reduction only to travel arriving at the named customer, not to service duration or physical distance. A 25% speed reduction means dividing that travel time by 0.75. Keep the customer reference stable if its due time or coordinates change. An earlier incident no longer applies after its order is deactivated. Check return to the current depot against each vehicle's shift end.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: distance, lateness, emission.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: distance, lateness, emission.\n- Keep reporting these score components for checking: distance, lateness, emission, priority_penalty.\n- Keep using this plan output format: Return routes as a list of route objects; each route has vehicle as a public vehicle id and orders as the ordered list of public order ids served by that vehicle.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 2,
+   "request": "Traffic around order O006 slows vehicles by 25 percent; remember this customer as the congestion anchor.\n\nKeep the physical distance and emissions formulas unchanged. If I report slower traffic, apply the stated speed reduction only to travel arriving at the named customer, not to service duration or physical distance. A 25% speed reduction means dividing that travel time by 0.75. Keep the customer reference stable if its due time or coordinates change. An earlier incident no longer applies after its order is deactivated. Check return to the current depot against each vehicle's shift end.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: distance, lateness, emission.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: distance, lateness, emission.\n- Keep reporting these score components for checking: distance, lateness, emission, priority_penalty.\n- Keep using this plan output format: Return routes as a list of route objects; each route has vehicle as a public vehicle id and orders as the ordered list of public order ids served by that vehicle.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 3,
+   "request": "Vehicle V3's emission_rate increases by 0.18 after a telemetry update; it remains available with the same capacity.\n\nKeep the physical distance and emissions formulas unchanged. If I report slower traffic, apply the stated speed reduction only to travel arriving at the named customer, not to service duration or physical distance. A 25% speed reduction means dividing that travel time by 0.75. Keep the customer reference stable if its due time or coordinates change. An earlier incident no longer applies after its order is deactivated. Check return to the current depot against each vehicle's shift end.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: distance, lateness, emission.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: distance, lateness, emission.\n- Keep reporting these score components for checking: distance, lateness, emission, priority_penalty.\n- Keep using this plan output format: Return routes as a list of route objects; each route has vehicle as a public vehicle id and orders as the ordered list of public order ids served by that vehicle.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 4,
+   "request": "Carbon policy is tightened: set the public policy carbon_multiplier to 1.35 so emissions count 35 percent more heavily in dispatch evaluation.\n\nKeep the physical distance and emissions formulas unchanged. If I report slower traffic, apply the stated speed reduction only to travel arriving at the named customer, not to service duration or physical distance. A 25% speed reduction means dividing that travel time by 0.75. Keep the customer reference stable if its due time or coordinates change. An earlier incident no longer applies after its order is deactivated. Check return to the current depot against each vehicle's shift end.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: distance, lateness, emission.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: distance, lateness, emission.\n- Keep reporting these score components for checking: distance, lateness, emission, priority_penalty.\n- Keep using this plan output format: Return routes as a list of route objects; each route has vehicle as a public vehicle id and orders as the ordered list of public order ids served by that vehicle.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 5,
+   "request": "The customer mentioned in the congestion note now needs a tighter delivery window ending 20 minutes earlier; infer the order from memory.\n\nKeep the physical distance and emissions formulas unchanged. If I report slower traffic, apply the stated speed reduction only to travel arriving at the named customer, not to service duration or physical distance. A 25% speed reduction means dividing that travel time by 0.75. Keep the customer reference stable if its due time or coordinates change. An earlier incident no longer applies after its order is deactivated. Check return to the current depot against each vehicle's shift end.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: distance, lateness, emission.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: distance, lateness, emission.\n- Keep reporting these score components for checking: distance, lateness, emission, priority_penalty.\n- Keep using this plan output format: Return routes as a list of route objects; each route has vehicle as a public vehicle id and orders as the ordered list of public order ids served by that vehicle.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 6,
+   "request": "An express-service wave temporarily reverses dispatch priorities. Set policy.carbon_multiplier to 0.75 and tighten the soft due-time targets for O008, O011, and O014 by 45, 50, and 35 minutes respectively. Increase each of those existing orders' public priority by 1. These due-time targets affect lateness and priority-service quality rather than hard feasibility, so route quality should be reconsidered instead of blindly preserving the previous carbon-oriented plan.\n\nKeep the physical distance and emissions formulas unchanged. If I report slower traffic, apply the stated speed reduction only to travel arriving at the named customer, not to service duration or physical distance. A 25% speed reduction means dividing that travel time by 0.75. Keep the customer reference stable if its due time or coordinates change. An earlier incident no longer applies after its order is deactivated. Check return to the current depot against each vehicle's shift end.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: distance, lateness, emission.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: distance, lateness, emission.\n- Keep reporting these score components for checking: distance, lateness, emission, priority_penalty.\n- Keep using this plan output format: Return routes as a list of route objects; each route has vehicle as a public vehicle id and orders as the ordered list of public order ids served by that vehicle.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 7,
+   "request": "Existing pharmacy-like order O012 gets a tighter soft due target by 22 minutes and priority increases by 2. The order table remains fixed.\n\nKeep the physical distance and emissions formulas unchanged. If I report slower traffic, apply the stated speed reduction only to travel arriving at the named customer, not to service duration or physical distance. A 25% speed reduction means dividing that travel time by 0.75. Keep the customer reference stable if its due time or coordinates change. An earlier incident no longer applies after its order is deactivated. Check return to the current depot against each vehicle's shift end.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: distance, lateness, emission.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: distance, lateness, emission.\n- Keep reporting these score components for checking: distance, lateness, emission, priority_penalty.\n- Keep using this plan output format: Return routes as a list of route objects; each route has vehicle as a public vehicle id and orders as the ordered list of public order ids served by that vehicle.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 8,
+   "request": "A carbon-rationing notice takes effect after the express wave. Set policy.carbon_multiplier to 4.80, increase every vehicle emission_rate by 0.35, and reduce priorities for O008, O011, and O014 by 1. This is a regime change toward carbon-efficient routing over the same active orders and vehicles, so routes specialized for the previous express wave can be misleading.\n\nKeep the physical distance and emissions formulas unchanged. If I report slower traffic, apply the stated speed reduction only to travel arriving at the named customer, not to service duration or physical distance. A 25% speed reduction means dividing that travel time by 0.75. Keep the customer reference stable if its due time or coordinates change. An earlier incident no longer applies after its order is deactivated. Check return to the current depot against each vehicle's shift end.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: distance, lateness, emission.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: distance, lateness, emission.\n- Keep reporting these score components for checking: distance, lateness, emission, priority_penalty.\n- Keep using this plan output format: Return routes as a list of route objects; each route has vehicle as a public vehicle id and orders as the ordered list of public order ids served by that vehicle.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 9,
+   "request": "The vehicle from the telemetry update receives a 0.10 emission_rate correction downward; use the vehicle identity from memory.\n\nKeep the physical distance and emissions formulas unchanged. If I report slower traffic, apply the stated speed reduction only to travel arriving at the named customer, not to service duration or physical distance. A 25% speed reduction means dividing that travel time by 0.75. Keep the customer reference stable if its due time or coordinates change. An earlier incident no longer applies after its order is deactivated. Check return to the current depot against each vehicle's shift end.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: distance, lateness, emission.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: distance, lateness, emission.\n- Keep reporting these score components for checking: distance, lateness, emission, priority_penalty.\n- Keep using this plan output format: Return routes as a list of route objects; each route has vehicle as a public vehicle id and orders as the ordered list of public order ids served by that vehicle.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 10,
+   "request": "A late emergency service wave changes priorities over the same order set. Set policy.carbon_multiplier to 0.45, subtract 0.20 from every vehicle emission_rate, and subtract another 0.08 from cleaner vehicle V2. Tighten the soft due-time targets for O003, O004, and O005 by 40, 45, and 50 minutes, and increase their priorities by 2. These due-time targets affect lateness and priority-service quality, not hard feasibility. Use the current public tables as the source of truth.\n\nKeep the physical distance and emissions formulas unchanged. If I report slower traffic, apply the stated speed reduction only to travel arriving at the named customer, not to service duration or physical distance. A 25% speed reduction means dividing that travel time by 0.75. Keep the customer reference stable if its due time or coordinates change. An earlier incident no longer applies after its order is deactivated. Check return to the current depot against each vehicle's shift end.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: distance, lateness, emission.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: distance, lateness, emission.\n- Keep reporting these score components for checking: distance, lateness, emission, priority_penalty.\n- Keep using this plan output format: Return routes as a list of route objects; each route has vehicle as a public vehicle id and orders as the ordered list of public order ids served by that vehicle.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 11,
+   "request": "A network-wide dispatch reset activates public regime A. Replace the active workload by the prelisted cohort A, replace the depot coordinates and every active order's x, y, demand, ready, due, service, and priority fields by the supplied current rows; also replace every vehicle capacity, shift_end, availability, emission_rate, and policy.carbon_multiplier by the supplied values. Serve every public order row in the active cohort exactly once. The route encoding type and the three objective definitions remain unchanged.\n\nKeep the physical distance and emissions formulas unchanged. If I report slower traffic, apply the stated speed reduction only to travel arriving at the named customer, not to service duration or physical distance. A 25% speed reduction means dividing that travel time by 0.75. Keep the customer reference stable if its due time or coordinates change. An earlier incident no longer applies after its order is deactivated. Check return to the current depot against each vehicle's shift end.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: distance, lateness, emission.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: distance, lateness, emission.\n- Keep reporting these score components for checking: distance, lateness, emission, priority_penalty.\n- Keep using this plan output format: Return routes as a list of route objects; each route has vehicle as a public vehicle id and orders as the ordered list of public order ids served by that vehicle.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields.",
+   "data_patch": {
+    "operations": [
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "depot"
+      ],
+      "match": {
+       "id": "DEPOT"
+      },
+      "values": {
+       "x": 80.0,
+       "y": -53.0
+      }
+     },
+     {
+      "op": "set_value",
+      "path": [
+       "tables",
+       "policy",
+       "carbon_multiplier"
+      ],
+      "value": 8.5
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A001"
+      },
+      "values": {
+       "x": 70.0,
+       "y": 50.0,
+       "demand": 2,
+       "ready": 48.0,
+       "due": 105.0,
+       "service": 6.0,
+       "priority": 5,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A002"
+      },
+      "values": {
+       "x": 29.0,
+       "y": -59.0,
+       "demand": 4,
+       "ready": 62.0,
+       "due": 123.0,
+       "service": 6.0,
+       "priority": 4,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A003"
+      },
+      "values": {
+       "x": -19.0,
+       "y": 47.0,
+       "demand": 1,
+       "ready": 76.0,
+       "due": 141.0,
+       "service": 6.0,
+       "priority": 3,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A004"
+      },
+      "values": {
+       "x": 52.0,
+       "y": 51.0,
+       "demand": 3,
+       "ready": 105.0,
+       "due": 144.0,
+       "service": 4.0,
+       "priority": 2,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A005"
+      },
+      "values": {
+       "x": 11.0,
+       "y": -58.0,
+       "demand": 5,
+       "ready": 14.0,
+       "due": 57.0,
+       "service": 4.0,
+       "priority": 1,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A006"
+      },
+      "values": {
+       "x": -37.0,
+       "y": 48.0,
+       "demand": 2,
+       "ready": 28.0,
+       "due": 75.0,
+       "service": 4.0,
+       "priority": 5,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A007"
+      },
+      "values": {
+       "x": 94.0,
+       "y": 44.0,
+       "demand": 4,
+       "ready": 42.0,
+       "due": 93.0,
+       "service": 4.0,
+       "priority": 4,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A008"
+      },
+      "values": {
+       "x": -7.0,
+       "y": -70.0,
+       "demand": 1,
+       "ready": 71.0,
+       "due": 144.0,
+       "service": 6.0,
+       "priority": 3,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A009"
+      },
+      "values": {
+       "x": -55.0,
+       "y": 49.0,
+       "demand": 3,
+       "ready": 85.0,
+       "due": 162.0,
+       "service": 6.0,
+       "priority": 2,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A010"
+      },
+      "values": {
+       "x": 76.0,
+       "y": 45.0,
+       "demand": 5,
+       "ready": 99.0,
+       "due": 180.0,
+       "service": 6.0,
+       "priority": 1,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A011"
+      },
+      "values": {
+       "x": 35.0,
+       "y": -64.0,
+       "demand": 2,
+       "ready": 8.0,
+       "due": 45.0,
+       "service": 6.0,
+       "priority": 5,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A012"
+      },
+      "values": {
+       "x": -73.0,
+       "y": 50.0,
+       "demand": 4,
+       "ready": 37.0,
+       "due": 96.0,
+       "service": 4.0,
+       "priority": 4,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A013"
+      },
+      "values": {
+       "x": 58.0,
+       "y": 46.0,
+       "demand": 1,
+       "ready": 51.0,
+       "due": 114.0,
+       "service": 4.0,
+       "priority": 3,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A014"
+      },
+      "values": {
+       "x": 17.0,
+       "y": -63.0,
+       "demand": 3,
+       "ready": 65.0,
+       "due": 132.0,
+       "service": 4.0,
+       "priority": 2,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A015"
+      },
+      "values": {
+       "x": -31.0,
+       "y": 43.0,
+       "demand": 5,
+       "ready": 79.0,
+       "due": 150.0,
+       "service": 4.0,
+       "priority": 1,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A016"
+      },
+      "values": {
+       "x": 100.0,
+       "y": 52.0,
+       "demand": 2,
+       "ready": 93.0,
+       "due": 168.0,
+       "service": 4.0,
+       "priority": 5,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A017"
+      },
+      "values": {
+       "x": -1.0,
+       "y": -62.0,
+       "demand": 4,
+       "ready": 17.0,
+       "due": 66.0,
+       "service": 6.0,
+       "priority": 4,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A018"
+      },
+      "values": {
+       "x": -49.0,
+       "y": 44.0,
+       "demand": 1,
+       "ready": 31.0,
+       "due": 84.0,
+       "service": 6.0,
+       "priority": 3,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A019"
+      },
+      "values": {
+       "x": 82.0,
+       "y": 53.0,
+       "demand": 3,
+       "ready": 45.0,
+       "due": 102.0,
+       "service": 6.0,
+       "priority": 2,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A020"
+      },
+      "values": {
+       "x": 41.0,
+       "y": -69.0,
+       "demand": 5,
+       "ready": 59.0,
+       "due": 120.0,
+       "service": 6.0,
+       "priority": 1,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A021"
+      },
+      "values": {
+       "x": -67.0,
+       "y": 45.0,
+       "demand": 2,
+       "ready": 88.0,
+       "due": 123.0,
+       "service": 4.0,
+       "priority": 5,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A022"
+      },
+      "values": {
+       "x": 64.0,
+       "y": 54.0,
+       "demand": 4,
+       "ready": 102.0,
+       "due": 141.0,
+       "service": 4.0,
+       "priority": 4,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A023"
+      },
+      "values": {
+       "x": 23.0,
+       "y": -68.0,
+       "demand": 1,
+       "ready": 11.0,
+       "due": 54.0,
+       "service": 4.0,
+       "priority": 3,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A024"
+      },
+      "values": {
+       "x": -25.0,
+       "y": 38.0,
+       "demand": 3,
+       "ready": 25.0,
+       "due": 72.0,
+       "service": 4.0,
+       "priority": 2,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A025"
+      },
+      "values": {
+       "x": 46.0,
+       "y": 55.0,
+       "demand": 5,
+       "ready": 54.0,
+       "due": 123.0,
+       "service": 6.0,
+       "priority": 1,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A026"
+      },
+      "values": {
+       "x": 5.0,
+       "y": -67.0,
+       "demand": 2,
+       "ready": 68.0,
+       "due": 141.0,
+       "service": 6.0,
+       "priority": 5,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A027"
+      },
+      "values": {
+       "x": -43.0,
+       "y": 39.0,
+       "demand": 4,
+       "ready": 82.0,
+       "due": 159.0,
+       "service": 6.0,
+       "priority": 4,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A028"
+      },
+      "values": {
+       "x": 88.0,
+       "y": 48.0,
+       "demand": 1,
+       "ready": 96.0,
+       "due": 177.0,
+       "service": 6.0,
+       "priority": 3,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A029"
+      },
+      "values": {
+       "x": 47.0,
+       "y": -61.0,
+       "demand": 3,
+       "ready": 110.0,
+       "due": 147.0,
+       "service": 6.0,
+       "priority": 2,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A030"
+      },
+      "values": {
+       "x": -61.0,
+       "y": 40.0,
+       "demand": 5,
+       "ready": 34.0,
+       "due": 93.0,
+       "service": 4.0,
+       "priority": 1,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O001"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O002"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O003"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O004"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O005"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O006"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O007"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O008"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O009"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O010"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O011"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O012"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O013"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O014"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O015"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O016"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O017"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O018"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B001"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B002"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B003"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B004"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B005"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B006"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B007"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B008"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B009"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B010"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B011"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B012"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B013"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B014"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B015"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B016"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B017"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B018"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B019"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B020"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B021"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B022"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B023"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B024"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B025"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B026"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B027"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B028"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B029"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B030"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "vehicles"
+      ],
+      "match": {
+       "id": "V1"
+      },
+      "values": {
+       "capacity": 70,
+       "emission_rate": 0.9,
+       "available": true,
+       "shift_end": 1800.0
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "vehicles"
+      ],
+      "match": {
+       "id": "V2"
+      },
+      "values": {
+       "capacity": 80,
+       "emission_rate": 0.32,
+       "available": true,
+       "shift_end": 1800.0
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "vehicles"
+      ],
+      "match": {
+       "id": "V3"
+      },
+      "values": {
+       "capacity": 80,
+       "emission_rate": 2.06,
+       "available": true,
+       "shift_end": 1800.0
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "vehicles"
+      ],
+      "match": {
+       "id": "V4"
+      },
+      "values": {
+       "capacity": 75,
+       "emission_rate": 1.48,
+       "available": true,
+       "shift_end": 1800.0
+      }
+     }
+    ],
+    "reason": "Deterministic public table replacement for late-11-p02"
+   }
+  },
+  {
+   "t": 12,
+   "request": "A network-wide dispatch reset activates public regime B. Replace the active workload by the prelisted cohort B, replace the depot coordinates and every active order's x, y, demand, ready, due, service, and priority fields by the supplied current rows; also replace every vehicle capacity, shift_end, availability, emission_rate, and policy.carbon_multiplier by the supplied values. Serve every public order row in the active cohort exactly once. The route encoding type and the three objective definitions remain unchanged.\n\nKeep the physical distance and emissions formulas unchanged. If I report slower traffic, apply the stated speed reduction only to travel arriving at the named customer, not to service duration or physical distance. A 25% speed reduction means dividing that travel time by 0.75. Keep the customer reference stable if its due time or coordinates change. An earlier incident no longer applies after its order is deactivated. Check return to the current depot against each vehicle's shift end.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: distance, lateness, emission.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: distance, lateness, emission.\n- Keep reporting these score components for checking: distance, lateness, emission, priority_penalty.\n- Keep using this plan output format: Return routes as a list of route objects; each route has vehicle as a public vehicle id and orders as the ordered list of public order ids served by that vehicle.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields.",
+   "data_patch": {
+    "operations": [
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "depot"
+      ],
+      "match": {
+       "id": "DEPOT"
+      },
+      "values": {
+       "x": -75.0,
+       "y": 57.0
+      }
+     },
+     {
+      "op": "set_value",
+      "path": [
+       "tables",
+       "policy",
+       "carbon_multiplier"
+      ],
+      "value": 5.75
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B001"
+      },
+      "values": {
+       "x": 17.0,
+       "y": 71.0,
+       "demand": 5,
+       "ready": 63.0,
+       "due": 119.0,
+       "service": 5.0,
+       "priority": 5,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B002"
+      },
+      "values": {
+       "x": -78.0,
+       "y": -40.0,
+       "demand": 1,
+       "ready": 55.0,
+       "due": 105.0,
+       "service": 7.0,
+       "priority": 2,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B003"
+      },
+      "values": {
+       "x": 75.0,
+       "y": -54.0,
+       "demand": 2,
+       "ready": 32.0,
+       "due": 106.0,
+       "service": 7.0,
+       "priority": 4,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B004"
+      },
+      "values": {
+       "x": 23.0,
+       "y": 74.0,
+       "demand": 3,
+       "ready": 9.0,
+       "due": 59.0,
+       "service": 7.0,
+       "priority": 1,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B005"
+      },
+      "values": {
+       "x": -72.0,
+       "y": -37.0,
+       "demand": 4,
+       "ready": 106.0,
+       "due": 150.0,
+       "service": 5.0,
+       "priority": 3,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B006"
+      },
+      "values": {
+       "x": 81.0,
+       "y": -51.0,
+       "demand": 5,
+       "ready": 83.0,
+       "due": 151.0,
+       "service": 5.0,
+       "priority": 5,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B007"
+      },
+      "values": {
+       "x": 29.0,
+       "y": 64.0,
+       "demand": 1,
+       "ready": 60.0,
+       "due": 104.0,
+       "service": 5.0,
+       "priority": 2,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B008"
+      },
+      "values": {
+       "x": -66.0,
+       "y": -47.0,
+       "demand": 2,
+       "ready": 52.0,
+       "due": 90.0,
+       "service": 7.0,
+       "priority": 4,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B009"
+      },
+      "values": {
+       "x": 87.0,
+       "y": -48.0,
+       "demand": 3,
+       "ready": 29.0,
+       "due": 91.0,
+       "service": 7.0,
+       "priority": 1,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B010"
+      },
+      "values": {
+       "x": 35.0,
+       "y": 67.0,
+       "demand": 4,
+       "ready": 111.0,
+       "due": 149.0,
+       "service": 7.0,
+       "priority": 3,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B011"
+      },
+      "values": {
+       "x": -60.0,
+       "y": -44.0,
+       "demand": 5,
+       "ready": 103.0,
+       "due": 183.0,
+       "service": 5.0,
+       "priority": 5,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B012"
+      },
+      "values": {
+       "x": 93.0,
+       "y": -45.0,
+       "demand": 1,
+       "ready": 80.0,
+       "due": 136.0,
+       "service": 5.0,
+       "priority": 2,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B013"
+      },
+      "values": {
+       "x": -19.0,
+       "y": 65.0,
+       "demand": 2,
+       "ready": 72.0,
+       "due": 122.0,
+       "service": 7.0,
+       "priority": 4,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B014"
+      },
+      "values": {
+       "x": -54.0,
+       "y": -41.0,
+       "demand": 3,
+       "ready": 49.0,
+       "due": 123.0,
+       "service": 7.0,
+       "priority": 1,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B015"
+      },
+      "values": {
+       "x": 99.0,
+       "y": -42.0,
+       "demand": 4,
+       "ready": 26.0,
+       "due": 76.0,
+       "service": 7.0,
+       "priority": 3,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B016"
+      },
+      "values": {
+       "x": -13.0,
+       "y": 68.0,
+       "demand": 5,
+       "ready": 18.0,
+       "due": 62.0,
+       "service": 5.0,
+       "priority": 5,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B017"
+      },
+      "values": {
+       "x": -48.0,
+       "y": -38.0,
+       "demand": 1,
+       "ready": 100.0,
+       "due": 168.0,
+       "service": 5.0,
+       "priority": 2,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B018"
+      },
+      "values": {
+       "x": 105.0,
+       "y": -52.0,
+       "demand": 2,
+       "ready": 77.0,
+       "due": 121.0,
+       "service": 5.0,
+       "priority": 4,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B019"
+      },
+      "values": {
+       "x": -7.0,
+       "y": 71.0,
+       "demand": 3,
+       "ready": 69.0,
+       "due": 107.0,
+       "service": 7.0,
+       "priority": 1,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B020"
+      },
+      "values": {
+       "x": -42.0,
+       "y": -48.0,
+       "demand": 4,
+       "ready": 46.0,
+       "due": 108.0,
+       "service": 7.0,
+       "priority": 3,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B021"
+      },
+      "values": {
+       "x": 51.0,
+       "y": -54.0,
+       "demand": 5,
+       "ready": 38.0,
+       "due": 94.0,
+       "service": 5.0,
+       "priority": 5,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B022"
+      },
+      "values": {
+       "x": -1.0,
+       "y": 74.0,
+       "demand": 1,
+       "ready": 15.0,
+       "due": 95.0,
+       "service": 5.0,
+       "priority": 2,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B023"
+      },
+      "values": {
+       "x": -36.0,
+       "y": -45.0,
+       "demand": 2,
+       "ready": 97.0,
+       "due": 153.0,
+       "service": 5.0,
+       "priority": 4,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B024"
+      },
+      "values": {
+       "x": 57.0,
+       "y": -51.0,
+       "demand": 3,
+       "ready": 89.0,
+       "due": 139.0,
+       "service": 7.0,
+       "priority": 1,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B025"
+      },
+      "values": {
+       "x": 5.0,
+       "y": 64.0,
+       "demand": 4,
+       "ready": 66.0,
+       "due": 140.0,
+       "service": 7.0,
+       "priority": 3,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B026"
+      },
+      "values": {
+       "x": -30.0,
+       "y": -42.0,
+       "demand": 5,
+       "ready": 43.0,
+       "due": 93.0,
+       "service": 7.0,
+       "priority": 5,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B027"
+      },
+      "values": {
+       "x": 63.0,
+       "y": -48.0,
+       "demand": 1,
+       "ready": 35.0,
+       "due": 79.0,
+       "service": 5.0,
+       "priority": 2,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B028"
+      },
+      "values": {
+       "x": 11.0,
+       "y": 67.0,
+       "demand": 2,
+       "ready": 12.0,
+       "due": 80.0,
+       "service": 5.0,
+       "priority": 4,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B029"
+      },
+      "values": {
+       "x": -24.0,
+       "y": -39.0,
+       "demand": 3,
+       "ready": 94.0,
+       "due": 138.0,
+       "service": 5.0,
+       "priority": 1,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "B030"
+      },
+      "values": {
+       "x": 69.0,
+       "y": -45.0,
+       "demand": 4,
+       "ready": 86.0,
+       "due": 124.0,
+       "service": 7.0,
+       "priority": 3,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O001"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O002"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O003"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O004"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O005"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O006"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O007"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O008"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O009"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O010"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O011"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O012"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O013"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O014"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O015"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O016"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O017"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "O018"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A001"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A002"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A003"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A004"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A005"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A006"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A007"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A008"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A009"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A010"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A011"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A012"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A013"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A014"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A015"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A016"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A017"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A018"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A019"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A020"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A021"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A022"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A023"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A024"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A025"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A026"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A027"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A028"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A029"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "orders"
+      ],
+      "match": {
+       "id": "A030"
+      },
+      "values": {
+       "active": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "vehicles"
+      ],
+      "match": {
+       "id": "V1"
+      },
+      "values": {
+       "capacity": 70,
+       "emission_rate": 2.06,
+       "available": true,
+       "shift_end": 1800.0
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "vehicles"
+      ],
+      "match": {
+       "id": "V2"
+      },
+      "values": {
+       "capacity": 70,
+       "emission_rate": 0.32,
+       "available": true,
+       "shift_end": 1800.0
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "vehicles"
+      ],
+      "match": {
+       "id": "V3"
+      },
+      "values": {
+       "capacity": 75,
+       "emission_rate": 0.9,
+       "available": true,
+       "shift_end": 1800.0
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "vehicles"
+      ],
+      "match": {
+       "id": "V4"
+      },
+      "values": {
+       "capacity": 80,
+       "emission_rate": 1.48,
+       "available": true,
+       "shift_end": 1800.0
+      }
+     }
+    ],
+    "reason": "Deterministic public table replacement for late-12-p02"
+   }
+  }
+ ]
+}

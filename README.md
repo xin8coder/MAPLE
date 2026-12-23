@@ -6,7 +6,7 @@
 
 Build an optimization problem, revise it in conversation, and continue from the accepted state.
 
-[Quick start](#quick-start) · [Runtime](#runtime) · [Harness application](https://anonymous.4open.science/r/MAPLE-harness-core) · [Online demo](https://anonymous.4open.science/w/MAPLE-demo-review-F98B/)
+[Quick start](#quick-start) · [NLDO benchmark](NLDO/) · [Runtime](#runtime) · [Harness application](https://anonymous.4open.science/r/MAPLE-harness-core) · [Online demo](https://anonymous.4open.science/w/MAPLE-demo-review-F98B/)
 
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![License ISC](https://img.shields.io/badge/License-ISC-39857D)
@@ -15,6 +15,13 @@ Build an optimization problem, revise it in conversation, and continue from the 
 </div>
 
 MAPLE translates natural-language requests and public tables into an executable Workbench. Each accepted update retains the current problem, decisions, event history, and numerical candidates for the next request.
+
+This repository has two independent parts:
+
+| | Use it to |
+|---|---|
+| [**NLDO/**](NLDO/) | Evaluate your own agent on the benchmark. Self-contained, no dependencies. |
+| Everything else | Run MAPLE, and read the code behind the paper's experiments. |
 
 ## Quick start
 
@@ -48,10 +55,11 @@ A dispatcher can tighten a delivery window and then ask to preserve an earlier c
 
 | Directory | Contents |
 |---|---|
-| [evo2/](evo2/) | Agents, typed operators, numerical solvers, memory, and evaluation |
+| [NLDO/](NLDO/) | The benchmark: episodes, tables, scorer, runner, recorded baseline plans |
+| [evo2/](evo2/) | MAPLE: Workbench, typed operators, solvers, memory, restart gate |
 | [demo/](demo/) | Local browser application and scripted client |
-| [data/](data/) | Benchmark inputs and numerical references |
-| [scripts/](scripts/) | Dataset preparation, execution, and scoring utilities |
+| [scripts/](scripts/) | Paper experiments, listed by section in [scripts/README.md](scripts/README.md) |
+| [data/](data/) | Inputs of the recorded paper runs, described in [data/README.md](data/README.md) |
 | [tests/](tests/) | Runtime, provider-adapter, data, and evaluation checks |
 
 Package and command names retain `liveopt` for compatibility with existing integrations.
@@ -61,6 +69,7 @@ Package and command names retain `liveopt` for compatibility with existing integ
 ```bash
 python -m pip install -e . numpy scipy pytest
 python -m pytest tests -q
+python -m pip install ./NLDO && python -m pytest NLDO/tests -q
 ```
 
 Application runs consume public requests, tables, and execution feedback. Held-out evaluators and reference fronts are used separately when scoring results.

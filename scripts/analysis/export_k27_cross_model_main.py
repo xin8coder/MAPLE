@@ -26,10 +26,11 @@ DEEPSEEK_DIRS = [
     ROOT / "outputs/liveopt_objective_shift_p001_p009_full_200x200_10seed_20260713/reference_metrics/reference_stage_metrics.csv",
     ROOT / "outputs/liveopt_ablation_llmbackbone_sequential_p007_p009_200x200x10_trace_t11pop_20260714/reference_metrics/reference_stage_metrics.csv",
     ROOT / "outputs/liveopt_matched_full_p010_p015_200x200x10_20260714/reference_metrics/reference_stage_metrics.csv",
+    ROOT / "outputs/paper_public_evaluation_20260905_v4/liveopt_pareto_metrics.csv",
 ]
 K27_CSV = ROOT / "outputs/liveopt_k27_main_nldo_full_200x200x10_20260723/reference_metrics/reference_stage_metrics.csv"
 OUT_TEX = ROOT / "release_artifacts" / "paper_table_exports" / "liveopt_cross_model_main_rows.tex"
-OUT_JSON = ROOT / "logs" / "analysis" / "liveopt_cross_model_main_20260723.json"
+OUT_JSON = ROOT / "outputs/paper_public_evaluation_20260905_v4/cross_model_summary.json"
 
 DS_EPISODES = {f"NLDO-P{i:03d}" for i in range(1, 10)}
 DM_EPISODES = {f"NLDO-P{i:03d}" for i in range(10, 16)}
@@ -112,12 +113,14 @@ def view_metrics(rows: dict[tuple[str, int, int], dict], episodes: set[str]) -> 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--k27-csv", type=Path, default=K27_CSV)
+    parser.add_argument("--k27-pareto-csv", type=Path,
+                        default=ROOT / "outputs/paper_public_evaluation_20260905_v4/kimi_pareto_metrics.csv")
     parser.add_argument("--out-tex", type=Path, default=OUT_TEX)
     parser.add_argument("--out-json", type=Path, default=OUT_JSON)
     args = parser.parse_args()
 
     deepseek = load_rows(list(DEEPSEEK_DIRS))
-    k27 = load_rows([args.k27_csv])
+    k27 = load_rows([args.k27_csv, args.k27_pareto_csv])
     if not k27:
         raise SystemExit(f"no rows found in {args.k27_csv}")
     all_episodes = DS_EPISODES | DM_EPISODES

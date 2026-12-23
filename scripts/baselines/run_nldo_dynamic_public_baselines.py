@@ -386,6 +386,9 @@ def run_episode_method(
         key=lambda row: int(row.get("stage_index") or 0),
     )
     if prefix_rows:
+        if method == "persistent_react":
+            from scripts.baselines.persistent_state_lineage import validate_persistent_lineage
+            validate_persistent_lineage(prefix_rows)
         stage_rows = list(prefix_rows)
         for expected_stage, row in enumerate(prefix_rows):
             if int(row.get("stage_index") or 0) != expected_stage:

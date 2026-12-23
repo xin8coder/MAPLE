@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import copy
-import fcntl
 import hashlib
 import json
 import os
@@ -11,6 +10,11 @@ import time
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
+
+try:
+    import fcntl
+except ImportError:  # Windows: single-process use needs no cache lock
+    fcntl = None
 
 from evo2.agents.llm_client import create_llm_client, is_llm_quota_limit_error
 from evo2.agents.liveopt_workbench_impl import ScaffoldProject, ScaffoldTrace
@@ -250,7 +254,8 @@ class LiveOptSemanticRestartGate:
             if _semantic_choice_cache_enabled():
                 lock_path.parent.mkdir(parents=True, exist_ok=True)
                 with lock_path.open("a+", encoding="utf-8") as lock_handle:
-                    fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX)
+                    if fcntl is not None:
+                        fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX)
                     if cache_path.exists():
                         cached = json.loads(cache_path.read_text(encoding="utf-8"))
                         decision = replace(SemanticRestartDecision.from_record(cached["decision"]), cache_hit=True)

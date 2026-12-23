@@ -41,6 +41,7 @@ from scripts.analysis.evaluate_reference_metrics import (
 
 
 TEAL = "#12877d"
+PARETO_REFERENCE = "#C18C4A"
 TEAL_LIGHT = "#5dcfc4"
 INK = "#27364a"
 GREY = "#2f3747"
@@ -231,6 +232,8 @@ def draw_front(
     reference_points: list[tuple[float, float]],
     live_points: list[tuple[float, float]],
     bounds: tuple[float, float, float, float],
+    *,
+    scale: float = 1.0,
 ) -> None:
     reference = normalize_points(reference_points, bounds)
     live = normalize_points(live_points, bounds)
@@ -238,32 +241,36 @@ def draw_front(
         ax.scatter(
             [point[0] for point in reference],
             [point[1] for point in reference],
-            s=5.2,
-            c=GREY,
-            alpha=0.50,
+            s=7.5 * scale**2,
+            c=PARETO_REFERENCE,
+            alpha=0.70,
             linewidths=0,
+            zorder=2,
         )
     if live:
         ax.scatter(
             [point[0] for point in live],
             [point[1] for point in live],
-            s=5.8,
-            facecolors="none",
-            edgecolors=TEAL,
-            linewidths=0.42,
-            alpha=0.80,
+            s=(21.0 if len(live) <= 4 else 12.5) * scale**2,
+            marker="D",
+            facecolors=TEAL,
+            edgecolors="white",
+            linewidths=0.25 * scale,
+            alpha=0.96,
+            zorder=3,
         )
     ax.text(
         0.03,
         0.95,
-        f"L{len(live)}/R{len(reference)}",
+        f"M{len(live)} / R{len(reference)}",
         transform=ax.transAxes,
         va="top",
-        fontsize=5.0,
+        fontsize=5.7 * scale,
         color="#536174",
+        bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.9, "pad": 0.4},
     )
-    ax.set_xlim(-0.035, 1.035)
-    ax.set_ylim(-0.035, 1.035)
+    ax.set_xlim(-0.085, 1.085)
+    ax.set_ylim(-0.085, 1.085)
     ax.set_xticks([0.0, 1.0])
     ax.set_yticks([0.0, 1.0])
     ax.grid(True, color=GRID, linewidth=0.32, alpha=0.58)
@@ -294,22 +301,28 @@ def draw_green_route(
     ax: plt.Axes,
     state: dict[str, Any],
     solution: dict[str, Any],
-    coordinate_bounds: tuple[float, float, float, float],
+    *,
+    scale: float = 1.0,
 ) -> None:
+    """Zoom to active orders and the depot, keeping equal coordinate scales."""
     depot = state.get("depot") or {"x": 0.0, "y": 0.0}
-    orders = {str(order.get("id")): order for order in state.get("orders") or []}
+    orders = {
+        str(order.get("id")): order for order in state.get("orders") or []
+        if order.get("active", True)
+    }
     ax.scatter(
         [float(order.get("x", 0.0)) for order in orders.values()],
         [float(order.get("y", 0.0)) for order in orders.values()],
-        s=3.0,
-        c="#c9d1dc",
-        linewidths=0,
-        zorder=1,
+        s=7.0 * scale**2,
+        facecolors="white",
+        edgecolors=INK,
+        linewidths=0.35 * scale,
+        zorder=3,
     )
     ax.scatter(
         [float(depot.get("x", 0.0))],
         [float(depot.get("y", 0.0))],
-        s=13,
+        s=16 * scale**2,
         c="#0f172a",
         marker="s",
         linewidths=0,
@@ -327,11 +340,20 @@ def draw_green_route(
                 ys.append(float(order.get("y", 0.0)))
         xs.append(float(depot.get("x", 0.0)))
         ys.append(float(depot.get("y", 0.0)))
-        ax.plot(xs, ys, color=colors[idx % len(colors)], linewidth=0.48, alpha=0.88)
-    ax.text(0.03, 0.95, f"{len(routes)} routes", transform=ax.transAxes, va="top", fontsize=5.0, color="#536174")
-    xmin, xmax, ymin, ymax = coordinate_bounds
+        ax.plot(xs, ys, color=colors[idx % len(colors)], linewidth=0.85 * scale, alpha=0.95)
+    served = {str(oid) for route in routes for oid in route.get("orders", [])}
+    ax.text(0.02, 1.08, f"{len(served & orders.keys())}/{len(orders)} served · {len(routes)} routes",
+            transform=ax.transAxes, va="bottom", fontsize=5.7 * scale, color=INK)
+    # The plan view shows the current task; future or retired orders must not
+    # look like unserved customers. Zoom without changing route geometry.
+    visible = [depot, *orders.values()]
+    xmin, xmax = min(float(p.get("x", 0)) for p in visible), max(float(p.get("x", 0)) for p in visible)
+    ymin, ymax = min(float(p.get("y", 0)) for p in visible), max(float(p.get("y", 0)) for p in visible)
+    xpad, ypad = max((xmax-xmin)*0.08, 1.0), max((ymax-ymin)*0.08, 1.0)
+    xmin, xmax, ymin, ymax = xmin-xpad, xmax+xpad, ymin-ypad, ymax+ypad
     ax.set_xlim(xmin, xmax)
     ax.set_ylim(ymin, ymax)
+    ax.set_aspect("equal", adjustable="box")
     ax.grid(True, color=GRID, linewidth=0.25, alpha=0.38)
 
 
@@ -350,8 +372,10 @@ def draw_cloud_assignment(
     ax: plt.Axes,
     state: dict[str, Any],
     solution: dict[str, Any],
-    capacity_ymax: float,
+    *,
+    scale: float = 1.0,
 ) -> None:
+    """Show CPU utilization against visible capacity, including idle machines."""
     machines = list(state.get("machines") or [])
     jobs = {
         str(job.get("id")): job
@@ -368,27 +392,27 @@ def draw_cloud_assignment(
         if job and machine_id in used:
             used[machine_id] += float(job.get("cpu") or 0.0)
     x = np.arange(len(machine_ids))
-    ax.bar(x, [used[machine_id] for machine_id in machine_ids], color=TEAL_LIGHT, width=0.74, linewidth=0)
-    ax.plot(
-        x,
-        [capacities[machine_id] for machine_id in machine_ids],
-        color=GREY,
-        linewidth=0.55,
-        marker="_",
-        markersize=3.5,
-    )
+    utilization = [100 * used[m] / capacities[m] if capacities[m] > 0 else 0 for m in machine_ids]
+    ax.bar(x, np.full(len(machine_ids), 100.0), facecolor="#F1F4F6", edgecolor="#AEBCC6",
+           width=0.76, linewidth=0.4 * scale, zorder=1)
+    ax.bar(x, utilization, color=TEAL, width=0.76, linewidth=0, alpha=0.85, zorder=2)
+    ax.axhline(100, color=INK, linestyle="--", linewidth=0.5 * scale, zorder=3)
+    for xi, value in zip(x, utilization):
+        if value == 0:
+            ax.text(xi, 3, "0", ha="center", va="bottom", fontsize=5.3 * scale, color=INK, zorder=4)
     ax.text(
         0.03,
-        0.95,
-        f"{len(assignments)}/{len(jobs)} jobs",
+        1.08,
+        f"{len(assignments)}/{len(jobs)} jobs assigned",
         transform=ax.transAxes,
-        va="top",
-        fontsize=5.0,
-        color="#536174",
+        va="bottom",
+        fontsize=5.7 * scale,
+        color=INK,
     )
     ax.set_xlim(-0.6, max(len(machine_ids) - 0.4, 0.6))
-    ax.set_ylim(0, capacity_ymax)
-    ax.set_xticks([])
+    ax.set_ylim(0, 112)
+    ax.set_yticks([0, 50, 100])
+    ax.set_xticks(x, [str(i+1) for i in range(len(machine_ids))])
     ax.grid(True, axis="y", color=GRID, linewidth=0.28, alpha=0.52)
 
 
@@ -559,8 +583,6 @@ def draw_atlas(
     hv_ymax = max(1.02, hv_upper * 1.035)
 
     canonical_row = next((row for row in rows if int(row.get("run_seed") or 0) == 0), rows[0])
-    route_bounds = route_coordinate_bounds(states[1:13])
-    capacity_ymax = cloud_capacity_max(states[1:13])
 
     fig, axes = plt.subplots(3, 12, figsize=(12.4, 4.55), dpi=240, squeeze=False)
     fig.subplots_adjust(left=0.064, right=0.996, top=0.91, bottom=0.115, wspace=0.13, hspace=0.25)
@@ -576,21 +598,21 @@ def draw_atlas(
         front_bounds = projection_bounds({stage: reference_by_stage[stage]}, {stage: live_by_stage[stage]})
         draw_front(front_ax, reference_by_stage[stage], live_by_stage[stage], front_bounds)
         if plan_kind == "cloud":
-            draw_cloud_assignment(plan_ax, states[stage], stage_solution(canonical_row, stage), capacity_ymax)
+            draw_cloud_assignment(plan_ax, states[stage], stage_solution(canonical_row, stage))
         else:
-            draw_green_route(plan_ax, states[stage], stage_solution(canonical_row, stage), route_bounds)
+            draw_green_route(plan_ax, states[stage], stage_solution(canonical_row, stage))
         draw_hv(hv_ax, hv_by_stage[stage], hv_ymax)
         style_axis(front_ax, show_x_ticks=column == 0, show_y_ticks=column == 0)
         style_axis(plan_ax, show_x_ticks=False, show_y_ticks=column == 0)
         style_axis(hv_ax, show_x_ticks=True, show_y_ticks=column == 0)
 
     fig.text(0.009, 0.765, "Pareto set\n(stage norm.)", rotation=90, va="center", ha="center", fontsize=7.0, color=INK, weight="bold")
-    fig.text(0.009, 0.505, "Accepted plan", rotation=90, va="center", ha="center", fontsize=7.0, color=INK, weight="bold")
+    fig.text(0.009, 0.505, "CPU use (%)" if plan_kind == "cloud" else "Route plan", rotation=90, va="center", ha="center", fontsize=7.0, color=INK, weight="bold")
     fig.text(0.009, 0.235, "Normalized HV", rotation=90, va="center", ha="center", fontsize=7.0, color=INK, weight="bold")
     fig.text(0.53, 0.037, "Generation", va="center", ha="center", fontsize=7.0, color=INK)
     legend_handles = [
-        Line2D([], [], marker="o", linestyle="none", markersize=3.7, markerfacecolor=GREY, markeredgewidth=0, alpha=0.55, label="Reference Pareto set"),
-        Line2D([], [], marker="o", linestyle="none", markersize=3.7, markerfacecolor="none", markeredgecolor=TEAL, markeredgewidth=0.7, label="LiveOpt pooled Pareto set"),
+        Line2D([], [], marker="o", linestyle="none", markersize=3.7, markerfacecolor=PARETO_REFERENCE, markeredgewidth=0, alpha=0.7, label="R: Reference Pareto set"),
+        Line2D([], [], marker="D", linestyle="none", markersize=4.0, markerfacecolor=TEAL, markeredgecolor="white", markeredgewidth=0.3, label="M: MAPLE pooled Pareto set"),
         Line2D([], [], color=TEAL, linewidth=1.0, label="Mean normalized HV"),
         Patch(facecolor=TEAL_LIGHT, edgecolor="none", alpha=0.27, label="$\\pm$1 population SD"),
         Line2D([], [], color=ORANGE, linestyle="--", linewidth=0.75, label="Mean final generation"),
@@ -621,6 +643,8 @@ def episode_render_config(benchmark: str, episode_id: str) -> tuple[str, str, st
 
 
 def main() -> None:
+    from scripts.analysis.paper_plot_style import use_paper_font
+    use_paper_font()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-jsonl", type=Path, required=True, help="Current-code replay JSONL (plain or .gz).")
     parser.add_argument(

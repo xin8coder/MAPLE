@@ -56,13 +56,6 @@ from scripts.analysis.evaluate_reference_metrics import (
     score_solution,
 )
 
-LEGACY_RESTART_SKILL_REMAP = {
-    "diversity_restart_v1": "full_restart_v1",
-    "elite_immigrant_restart_v1": "full_restart_v1",
-    "feasibility_preserving_restart_v1": "full_restart_v1",
-}
-
-
 def main() -> int:
     args = parse_args()
     if args.stateful_record and args.force_restart_skill:
@@ -650,7 +643,6 @@ def replay_episode(args: argparse.Namespace, episode: dict[str, Any], seed_value
                         seed=seed,
                         evaluate=project.evaluate,
                         data=project.data,
-                        objective_shift=None,
                     )
                 recorder = make_metric_history_recorder(
                     args=args,
@@ -1081,9 +1073,6 @@ def maybe_thin_trace_row(args: argparse.Namespace, row: dict[str, Any]) -> None:
 def normalize_replay_restart_skill(saved_restart_skill: str) -> str:
     if saved_restart_skill in RESTART_SKILLS:
         return saved_restart_skill
-    mapped = LEGACY_RESTART_SKILL_REMAP.get(saved_restart_skill)
-    if mapped and mapped in RESTART_SKILLS:
-        return mapped
     raise ValueError(f"unsupported saved restart_skill under restricted policy: {saved_restart_skill}")
 
 

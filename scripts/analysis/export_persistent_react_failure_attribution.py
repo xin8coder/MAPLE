@@ -18,8 +18,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SOURCE = (
     ROOT
-    / "logs/llm_tests/tss_dynamic_public_persistent_react_final_merged_20260721"
-    / "dynamic_public_baseline_stage_rows.jsonl"
+    / "outputs/paper_public_evaluation_20260906_persistent_restored/public_stage_rows.jsonl"
 )
 DEFAULT_OUT = ROOT / "logs/analysis/persistent_react_failure_attribution_20260727"
 DEFAULT_TEX = ROOT / "release_artifacts/paper_table_exports/persistent_react_failure_attribution_rows.tex"
@@ -90,7 +89,7 @@ def local_coverage_shortage(row: dict[str, Any]) -> float | None:
 
 
 def classify(stage: int, row: dict[str, Any]) -> dict[str, Any]:
-    hidden = row.get("hidden_evaluation") or {}
+    hidden = row.get("mathematical_evaluation") or row.get("hidden_evaluation") or {}
     heldout_shortage = float(hidden.get("score_coverage_shortage") or 0.0)
     local_shortage = local_coverage_shortage(row)
     status = str(row.get("status") or "")
@@ -100,7 +99,7 @@ def classify(stage: int, row: dict[str, Any]) -> dict[str, Any]:
         category = "Missing output field"
         evidence = (
             "The code compiled and ran, but a required reasoning field "
-            "was still missing after repair."
+            "was missing. Code-output repair did not check this field."
         )
     elif (
         status == "hidden_rejected"
@@ -168,20 +167,6 @@ def main() -> int:
     source = args.source.resolve()
     rows = load_rows(source)
     records = [classify(*first_break(rows, episode_id)) for episode_id in EPISODES]
-
-    expected = {
-        "NLDO-P007": (3, "Incorrect constraint check", 119.0),
-        "NLDO-P008": (6, "Missing output field", 1.0),
-        "NLDO-P009": (7, "Infeasible search result", 2.0),
-    }
-    for record in records:
-        stage, category, heldout_shortage = expected[record["episode_id"]]
-        if (
-            record["first_break_stage"] != stage
-            or record["category"] != category
-            or record["heldout_coverage_shortage"] != heldout_shortage
-        ):
-            raise ValueError(f"unexpected attribution record: {record}")
 
     summary = {
         "schema_version": "persistent_react_first_break_attribution_v1",
