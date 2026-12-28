@@ -1,0 +1,2110 @@
+{
+ "P001": [
+  {
+   "t": 1,
+   "change": "value_delta",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "simple",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 2,
+   "change": "value_delta",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "simple",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 3,
+   "change": "value_delta",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "simple",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 4,
+   "change": "value_delta",
+   "effects": [
+    "memory_reference",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u001 sponsor review",
+    "sponsor item -> value update target"
+   ]
+  },
+  {
+   "t": 5,
+   "change": "compound",
+   "effects": [
+    "memory_reference",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u002 risk review item",
+    "u001 sponsor review item"
+   ]
+  },
+  {
+   "t": 6,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 7,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 8,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 9,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 10,
+   "change": "compound",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 11,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 12,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  }
+ ],
+ "P002": [
+  {
+   "t": 1,
+   "change": "open_cost_delta",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "simple",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 2,
+   "change": "serve_cost_delta",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "simple",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 3,
+   "change": "open_cost_delta",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "simple",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 4,
+   "change": "open_cost_delta",
+   "effects": [
+    "memory_reference",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u003 regional service credit",
+    "discount facility -> open cost target"
+   ]
+  },
+  {
+   "t": 5,
+   "change": "compound",
+   "effects": [
+    "memory_reference",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u002 local contract pair",
+    "u001 energy-price facility"
+   ]
+  },
+  {
+   "t": 6,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 7,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 8,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 9,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 10,
+   "change": "objective_mode",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "simple",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 11,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 12,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  }
+ ],
+ "P003": [
+  {
+   "t": 1,
+   "change": "set_cost_delta",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "simple",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 2,
+   "change": "set_cost_delta",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "simple",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 3,
+   "change": "set_cost_delta",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "simple",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 4,
+   "change": "set_cost_delta",
+   "effects": [
+    "memory_reference",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u002 compliance certificate",
+    "certificate set -> cost update target"
+   ]
+  },
+  {
+   "t": 5,
+   "change": "compound",
+   "effects": [
+    "memory_reference",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u003 audited set",
+    "u001 priority rebate set"
+   ]
+  },
+  {
+   "t": 6,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 7,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 8,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 9,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 10,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 11,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 12,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  }
+ ],
+ "P004": [
+  {
+   "t": 1,
+   "change": "machine_cost_rate_delta",
+   "effects": [
+    "cost_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 2,
+   "change": "priority_due_tighten",
+   "effects": [
+    "urgent_order",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 3,
+   "change": "priority_delta",
+   "effects": [
+    "memory_reference",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u002 urgent job",
+    "urgent job -> priority update"
+   ]
+  },
+  {
+   "t": 4,
+   "change": "due_delta",
+   "effects": [
+    "memory_reference",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u003 urgent priority update",
+    "same urgent job -> due-time patch"
+   ]
+  },
+  {
+   "t": 5,
+   "change": "machine_cost_rate_delta",
+   "effects": [
+    "memory_reference",
+    "cost_change",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u001 cost-rate machine"
+   ]
+  },
+  {
+   "t": 6,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 7,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 8,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 9,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 10,
+   "change": "compound",
+   "effects": [
+    "cost_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 11,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 12,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  }
+ ],
+ "P005": [
+  {
+   "t": 1,
+   "change": "machine_cost_rate_delta",
+   "effects": [
+    "cost_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 2,
+   "change": "priority_due_tighten",
+   "effects": [
+    "urgent_order",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 3,
+   "change": "priority_delta",
+   "effects": [
+    "memory_reference",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u002 urgent job",
+    "urgent job -> priority update"
+   ]
+  },
+  {
+   "t": 4,
+   "change": "due_delta",
+   "effects": [
+    "memory_reference",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u003 urgent priority update",
+    "same urgent job -> due-time patch"
+   ]
+  },
+  {
+   "t": 5,
+   "change": "machine_cost_rate_delta",
+   "effects": [
+    "memory_reference",
+    "cost_change",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u001 cost-rate machine"
+   ]
+  },
+  {
+   "t": 6,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 7,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 8,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 9,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 10,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 11,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 12,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  }
+ ],
+ "P006": [
+  {
+   "t": 1,
+   "change": "machine_cost_rate_delta",
+   "effects": [
+    "cost_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 2,
+   "change": "priority_due_tighten",
+   "effects": [
+    "urgent_order",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 3,
+   "change": "priority_delta",
+   "effects": [
+    "memory_reference",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u002 urgent job",
+    "urgent job -> priority update"
+   ]
+  },
+  {
+   "t": 4,
+   "change": "due_delta",
+   "effects": [
+    "memory_reference",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u003 urgent priority update",
+    "same urgent job -> due-time patch"
+   ]
+  },
+  {
+   "t": 5,
+   "change": "machine_cost_rate_delta",
+   "effects": [
+    "memory_reference",
+    "cost_change",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u001 cost-rate machine"
+   ]
+  },
+  {
+   "t": 6,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 7,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 8,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 9,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 10,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 11,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 12,
+   "change": "no_op",
+   "effects": [
+    "re_evaluate_current_state"
+   ],
+   "difficulty": "maintenance",
+   "needs_memory": false,
+   "refers_to": []
+  }
+ ],
+ "P007": [
+  {
+   "t": 1,
+   "change": "preference_off",
+   "effects": [
+    "soft_preference_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 2,
+   "change": "penalty_weight_delta",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 3,
+   "change": "preference_off",
+   "effects": [
+    "soft_preference_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 4,
+   "change": "preference_off",
+   "effects": [
+    "memory_reference",
+    "soft_preference_change",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u001 first off-duty preference",
+    "preferred nurse -> new soft preference"
+   ]
+  },
+  {
+   "t": 5,
+   "change": "fairness_evening_after_night",
+   "effects": [
+    "soft_preference_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 6,
+   "change": "penalty_weight_delta",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 7,
+   "change": "preference_off",
+   "effects": [
+    "soft_preference_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 8,
+   "change": "compound",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 9,
+   "change": "preference_off",
+   "effects": [
+    "memory_reference",
+    "soft_preference_change",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u007 latest off-duty preference",
+    "preferred nurse -> D7 soft preference"
+   ]
+  },
+  {
+   "t": 10,
+   "change": "compound",
+   "effects": [
+    "objective_change",
+    "soft_preference_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 11,
+   "change": "roster_regime_set",
+   "effects": [
+    "availability_change",
+    "coverage_change",
+    "objective_change",
+    "resource_capacity_change"
+   ],
+   "difficulty": "large",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 12,
+   "change": "roster_regime_set",
+   "effects": [
+    "availability_change",
+    "coverage_change",
+    "objective_change",
+    "resource_capacity_change"
+   ],
+   "difficulty": "large",
+   "needs_memory": false,
+   "refers_to": []
+  }
+ ],
+ "P008": [
+  {
+   "t": 1,
+   "change": "preference_off",
+   "effects": [
+    "soft_preference_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 2,
+   "change": "penalty_weight_delta",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 3,
+   "change": "preference_off",
+   "effects": [
+    "soft_preference_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 4,
+   "change": "preference_off",
+   "effects": [
+    "memory_reference",
+    "soft_preference_change",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u001 first off-duty preference",
+    "preferred nurse -> new soft preference"
+   ]
+  },
+  {
+   "t": 5,
+   "change": "fairness_evening_after_night",
+   "effects": [
+    "soft_preference_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 6,
+   "change": "penalty_weight_delta",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 7,
+   "change": "preference_off",
+   "effects": [
+    "soft_preference_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 8,
+   "change": "compound",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 9,
+   "change": "preference_off",
+   "effects": [
+    "memory_reference",
+    "soft_preference_change",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u007 latest off-duty preference",
+    "preferred nurse -> D7 soft preference"
+   ]
+  },
+  {
+   "t": 10,
+   "change": "penalty_weight_delta",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 11,
+   "change": "roster_regime_set",
+   "effects": [
+    "availability_change",
+    "coverage_change",
+    "objective_change",
+    "resource_capacity_change"
+   ],
+   "difficulty": "large",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 12,
+   "change": "roster_regime_set",
+   "effects": [
+    "availability_change",
+    "coverage_change",
+    "objective_change",
+    "resource_capacity_change"
+   ],
+   "difficulty": "large",
+   "needs_memory": false,
+   "refers_to": []
+  }
+ ],
+ "P009": [
+  {
+   "t": 1,
+   "change": "preference_off",
+   "effects": [
+    "soft_preference_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 2,
+   "change": "penalty_weight_delta",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 3,
+   "change": "preference_off",
+   "effects": [
+    "soft_preference_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 4,
+   "change": "preference_off",
+   "effects": [
+    "memory_reference",
+    "soft_preference_change",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u001 first off-duty preference",
+    "preferred nurse -> new soft preference"
+   ]
+  },
+  {
+   "t": 5,
+   "change": "fairness_evening_after_night",
+   "effects": [
+    "soft_preference_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 6,
+   "change": "penalty_weight_delta",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 7,
+   "change": "preference_off",
+   "effects": [
+    "soft_preference_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 8,
+   "change": "compound",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 9,
+   "change": "preference_off",
+   "effects": [
+    "memory_reference",
+    "soft_preference_change",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u007 latest off-duty preference",
+    "preferred nurse -> D7 soft preference"
+   ]
+  },
+  {
+   "t": 10,
+   "change": "penalty_weight_delta",
+   "effects": [
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 11,
+   "change": "roster_regime_set",
+   "effects": [
+    "availability_change",
+    "coverage_change",
+    "objective_change",
+    "resource_capacity_change"
+   ],
+   "difficulty": "large",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 12,
+   "change": "roster_regime_set",
+   "effects": [
+    "availability_change",
+    "coverage_change",
+    "objective_change",
+    "resource_capacity_change"
+   ],
+   "difficulty": "large",
+   "needs_memory": false,
+   "refers_to": []
+  }
+ ],
+ "P010": [
+  {
+   "t": 1,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change",
+    "soft_time_cost_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 2,
+   "change": "traffic_delay",
+   "effects": [
+    "soft_time_cost_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 3,
+   "change": "vehicle_emission_delta_for_vehicle",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 4,
+   "change": "carbon_multiplier",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 5,
+   "change": "tighten_due",
+   "effects": [
+    "memory_reference",
+    "soft_time_cost_change",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u002 congestion note",
+    "congestion anchor -> affected order",
+    "affected order -> due-time patch"
+   ]
+  },
+  {
+   "t": 6,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change",
+    "soft_time_cost_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 7,
+   "change": "compound",
+   "effects": [
+    "soft_time_cost_change",
+    "objective_change",
+    "multi_objective_weight_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 8,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 9,
+   "change": "vehicle_emission_delta_for_vehicle",
+   "effects": [
+    "memory_reference",
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u003 telemetry vehicle",
+    "vehicle -> emission correction"
+   ]
+  },
+  {
+   "t": 10,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change",
+    "soft_time_cost_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 11,
+   "change": "dispatch_regime_set",
+   "effects": [
+    "geometry_change",
+    "time_window_change",
+    "demand_change",
+    "objective_change"
+   ],
+   "difficulty": "large",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 12,
+   "change": "dispatch_regime_set",
+   "effects": [
+    "geometry_change",
+    "time_window_change",
+    "demand_change",
+    "objective_change"
+   ],
+   "difficulty": "large",
+   "needs_memory": false,
+   "refers_to": []
+  }
+ ],
+ "P011": [
+  {
+   "t": 1,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change",
+    "soft_time_cost_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 2,
+   "change": "traffic_delay",
+   "effects": [
+    "soft_time_cost_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 3,
+   "change": "vehicle_emission_delta_for_vehicle",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 4,
+   "change": "carbon_multiplier",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 5,
+   "change": "tighten_due",
+   "effects": [
+    "memory_reference",
+    "soft_time_cost_change",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u002 congestion note",
+    "congestion anchor -> affected order",
+    "affected order -> due-time patch"
+   ]
+  },
+  {
+   "t": 6,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change",
+    "soft_time_cost_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 7,
+   "change": "compound",
+   "effects": [
+    "soft_time_cost_change",
+    "objective_change",
+    "multi_objective_weight_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 8,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 9,
+   "change": "vehicle_emission_delta_for_vehicle",
+   "effects": [
+    "memory_reference",
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u003 telemetry vehicle",
+    "vehicle -> emission correction"
+   ]
+  },
+  {
+   "t": 10,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change",
+    "soft_time_cost_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 11,
+   "change": "dispatch_regime_set",
+   "effects": [
+    "geometry_change",
+    "time_window_change",
+    "demand_change",
+    "objective_change"
+   ],
+   "difficulty": "large",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 12,
+   "change": "dispatch_regime_set",
+   "effects": [
+    "geometry_change",
+    "time_window_change",
+    "demand_change",
+    "objective_change"
+   ],
+   "difficulty": "large",
+   "needs_memory": false,
+   "refers_to": []
+  }
+ ],
+ "P012": [
+  {
+   "t": 1,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change",
+    "soft_time_cost_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 2,
+   "change": "traffic_delay",
+   "effects": [
+    "soft_time_cost_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 3,
+   "change": "vehicle_emission_delta_for_vehicle",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 4,
+   "change": "carbon_multiplier",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 5,
+   "change": "tighten_due",
+   "effects": [
+    "memory_reference",
+    "soft_time_cost_change",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u002 congestion note",
+    "congestion anchor -> affected order",
+    "affected order -> due-time patch"
+   ]
+  },
+  {
+   "t": 6,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change",
+    "soft_time_cost_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 7,
+   "change": "compound",
+   "effects": [
+    "soft_time_cost_change",
+    "objective_change",
+    "multi_objective_weight_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 8,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 9,
+   "change": "vehicle_emission_delta_for_vehicle",
+   "effects": [
+    "memory_reference",
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u003 telemetry vehicle",
+    "vehicle -> emission correction"
+   ]
+  },
+  {
+   "t": 10,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change",
+    "soft_time_cost_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 11,
+   "change": "dispatch_regime_set",
+   "effects": [
+    "geometry_change",
+    "time_window_change",
+    "demand_change",
+    "objective_change"
+   ],
+   "difficulty": "large",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 12,
+   "change": "dispatch_regime_set",
+   "effects": [
+    "geometry_change",
+    "time_window_change",
+    "demand_change",
+    "objective_change"
+   ],
+   "difficulty": "large",
+   "needs_memory": false,
+   "refers_to": []
+  }
+ ],
+ "P013": [
+  {
+   "t": 1,
+   "change": "priority_delta_jobs",
+   "effects": [
+    "sla_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 2,
+   "change": "machine_energy_per_cpu_delta",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 3,
+   "change": "deadline_delta",
+   "effects": [
+    "sla_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 4,
+   "change": "energy_price",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 5,
+   "change": "priority_set_jobs",
+   "effects": [
+    "memory_reference",
+    "sla_change",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u001 workload group name",
+    "group name -> affected jobs",
+    "affected jobs -> priority patch"
+   ]
+  },
+  {
+   "t": 6,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 7,
+   "change": "compound",
+   "effects": [
+    "sla_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 8,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 9,
+   "change": "compound",
+   "effects": [
+    "sla_change",
+    "objective_change",
+    "multi_objective_weight_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 10,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change",
+    "sla_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 11,
+   "change": "cloud_regime_set",
+   "effects": [
+    "legacy_resource_change",
+    "legacy_demand_change",
+    "objective_change"
+   ],
+   "difficulty": "large",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 12,
+   "change": "cloud_regime_set",
+   "effects": [
+    "legacy_resource_change",
+    "legacy_demand_change",
+    "objective_change"
+   ],
+   "difficulty": "large",
+   "needs_memory": false,
+   "refers_to": []
+  }
+ ],
+ "P014": [
+  {
+   "t": 1,
+   "change": "priority_delta_jobs",
+   "effects": [
+    "sla_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 2,
+   "change": "machine_energy_per_cpu_delta",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 3,
+   "change": "deadline_delta",
+   "effects": [
+    "sla_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 4,
+   "change": "energy_price",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 5,
+   "change": "priority_set_jobs",
+   "effects": [
+    "memory_reference",
+    "sla_change",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u001 workload group name",
+    "group name -> affected jobs",
+    "affected jobs -> priority patch"
+   ]
+  },
+  {
+   "t": 6,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 7,
+   "change": "compound",
+   "effects": [
+    "sla_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 8,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 9,
+   "change": "compound",
+   "effects": [
+    "sla_change",
+    "objective_change",
+    "multi_objective_weight_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 10,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change",
+    "sla_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 11,
+   "change": "cloud_regime_set",
+   "effects": [
+    "legacy_resource_change",
+    "legacy_demand_change",
+    "objective_change"
+   ],
+   "difficulty": "large",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 12,
+   "change": "cloud_regime_set",
+   "effects": [
+    "legacy_resource_change",
+    "legacy_demand_change",
+    "objective_change"
+   ],
+   "difficulty": "large",
+   "needs_memory": false,
+   "refers_to": []
+  }
+ ],
+ "P015": [
+  {
+   "t": 1,
+   "change": "priority_delta_jobs",
+   "effects": [
+    "sla_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 2,
+   "change": "machine_energy_per_cpu_delta",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 3,
+   "change": "deadline_delta",
+   "effects": [
+    "sla_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 4,
+   "change": "energy_price",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 5,
+   "change": "priority_set_jobs",
+   "effects": [
+    "memory_reference",
+    "sla_change",
+    "objective_change"
+   ],
+   "difficulty": "memory",
+   "needs_memory": true,
+   "refers_to": [
+    "u001 workload group name",
+    "group name -> affected jobs",
+    "affected jobs -> priority patch"
+   ]
+  },
+  {
+   "t": 6,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 7,
+   "change": "compound",
+   "effects": [
+    "sla_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 8,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 9,
+   "change": "compound",
+   "effects": [
+    "sla_change",
+    "objective_change",
+    "multi_objective_weight_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 10,
+   "change": "compound",
+   "effects": [
+    "multi_objective_weight_change",
+    "objective_change",
+    "sla_change"
+   ],
+   "difficulty": "objective",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 11,
+   "change": "cloud_regime_set",
+   "effects": [
+    "legacy_resource_change",
+    "legacy_demand_change",
+    "objective_change"
+   ],
+   "difficulty": "large",
+   "needs_memory": false,
+   "refers_to": []
+  },
+  {
+   "t": 12,
+   "change": "cloud_regime_set",
+   "effects": [
+    "legacy_resource_change",
+    "legacy_demand_change",
+    "objective_change"
+   ],
+   "difficulty": "large",
+   "needs_memory": false,
+   "refers_to": []
+  }
+ ]
+}

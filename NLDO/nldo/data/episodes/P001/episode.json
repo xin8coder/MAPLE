@@ -1,0 +1,119 @@
+{
+ "id": "P001",
+ "problem": "knapsack",
+ "source": "CO-Bench",
+ "multi_objective": false,
+ "objectives": null,
+ "request": "The instance data is provided in attached tables; treat the listed rows and columns as the source of truth. Select a feasible subset or portfolio under fixed capacity. Later updates revise public item values but do not change capacity, item weights, or eligibility fields. The constraints table gives the current objective_mode. Expose a minimization scalar suitable for the generic solver. Select a feasible portfolio under fixed capacity 34. Items: I01 value 15 weight 7, I02 value 22 weight 3, I03 value 10 weight 8, I04 value 17 weight 4, I05 value 24 weight 9, I06 value 12 weight 5, I07 value 19 weight 10, I08 value 26 weight 6, I09 value 14 weight 2, I10 value 21 weight 7, I11 value 9 weight 3, I12 value 16 weight 8. Maximize value; later natural-language updates may revise public item values but do not change capacity or eligibility.\n\nScoring rules:\n- Return one best plan for this score: portfolio_value_or_weight.\n- Feasibility rules: Total public weight of selected items must not exceed constraints.capacity. All public mandatory items must be selected and all public forbidden items must be excluded. If constraints.objective_mode is minimize_weight_with_value_floor, total value must meet constraints.value_floor.\n- How to compute the score components:\n  * total_value: weight 1.0; read values from public items table; formula: sum(select[i] * items.value[i]).\n  * total_weight: weight 1.0; read values from public items table; formula: sum(select[i] * items.weight[i]).\n- Overall scoring rule: If constraints.objective_mode is maximize_value, maximize total_value. If it is minimize_weight_with_value_floor, minimize total_weight subject to value_floor..\n- Required plan output format: Return a JSON object with selected_items as a list of selected public item ids.\n  Example shape: {'selected_items': ['I01', 'I04']}.\n- Later natural-language updates preserve these objective terms unless they explicitly change a listed public term or public weight.\n- Do not introduce hard constraints that depend on the previous solution or the historical trajectory.",
+ "tables": {
+  "items": "tables/items.csv",
+  "constraints": "tables/constraints.csv"
+ },
+ "output_format": {
+  "root_key": "selected_items",
+  "description": "Return a JSON object with selected_items as a list of selected public item ids.",
+  "example": {
+   "selected_items": [
+    "I01",
+    "I04"
+   ]
+  },
+  "required_keys": [
+   "selected_items"
+  ]
+ },
+ "scoring_rules": {
+  "objective_mode": "exact_single_objective",
+  "solution_cardinality": "single_solution",
+  "objective_sense": "optimize_scalar",
+  "objective_names": [
+   "portfolio_value_or_weight"
+  ],
+  "hard_constraints": [
+   "Total public weight of selected items must not exceed constraints.capacity.",
+   "All public mandatory items must be selected and all public forbidden items must be excluded.",
+   "If constraints.objective_mode is minimize_weight_with_value_floor, total value must meet constraints.value_floor."
+  ],
+  "objective_terms": [
+   {
+    "name": "total_value",
+    "kind": "objective",
+    "weight": 1.0,
+    "formula": "sum(select[i] * items.value[i])",
+    "source": "public items table"
+   },
+   {
+    "name": "total_weight",
+    "kind": "objective",
+    "weight": 1.0,
+    "formula": "sum(select[i] * items.weight[i])",
+    "source": "public items table"
+   }
+  ],
+  "scalar_formula": "If constraints.objective_mode is maximize_value, maximize total_value. If it is minimize_weight_with_value_floor, minimize total_weight subject to value_floor.",
+  "update_contract": {
+   "preserve_terms_unless_explicitly_changed": true,
+   "data_updates_may_change": [
+    "items.value",
+    "items.weight",
+    "constraints.objective_mode",
+    "constraints.value_floor"
+   ],
+   "objective_updates_may_change": [
+    "public objective_mode or public weights only when explicitly changed"
+   ],
+   "history_dependent_hard_constraints_allowed": false
+  },
+  "instruction": "Read objective_mode from the singleton public constraints table; do not hard-code one knapsack variant."
+ },
+ "updates": [
+  {
+   "t": 1,
+   "request": "A sponsor review increases item I03's public value by 6. The capacity and item eligibility rules stay unchanged.\n\nScoring after this update:\n- After applying the requested change, score the plan using the same score: portfolio_value_or_weight.\n- Current scoring rule: If constraints.objective_mode is maximize_value, maximize total_value. If it is minimize_weight_with_value_floor, minimize total_weight subject to value_floor..\n- The score components are: total_value, total_weight.\n- Keep using this plan output format: Return a JSON object with selected_items as a list of selected public item ids.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 2,
+   "request": "A risk review lowers item I07's public value by 5; it remains selectable under the same capacity rule.\n\nScoring after this update:\n- After applying the requested change, score the plan using the same score: portfolio_value_or_weight.\n- Current scoring rule: If constraints.objective_mode is maximize_value, maximize total_value. If it is minimize_weight_with_value_floor, minimize total_weight subject to value_floor..\n- The score components are: total_value, total_weight.\n- Keep using this plan output format: Return a JSON object with selected_items as a list of selected public item ids.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 3,
+   "request": "Quality audit increases item I10's public value by 4 while the feasible portfolio definition remains fixed.\n\nScoring after this update:\n- After applying the requested change, score the plan using the same score: portfolio_value_or_weight.\n- Current scoring rule: If constraints.objective_mode is maximize_value, maximize total_value. If it is minimize_weight_with_value_floor, minimize total_weight subject to value_floor..\n- The score components are: total_value, total_weight.\n- Keep using this plan output format: Return a JSON object with selected_items as a list of selected public item ids.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 4,
+   "request": "The item praised in the sponsor review receives another value increase of 6; infer which item that was from memory.\n\nScoring after this update:\n- After applying the requested change, score the plan using the same score: portfolio_value_or_weight.\n- Current scoring rule: If constraints.objective_mode is maximize_value, maximize total_value. If it is minimize_weight_with_value_floor, minimize total_weight subject to value_floor..\n- The score components are: total_value, total_weight.\n- Keep using this plan output format: Return a JSON object with selected_items as a list of selected public item ids.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 5,
+   "request": "The item from the risk review recovers 3 value points, while the sponsor-reviewed item gains 1 more point; resolve both items from memory.\n\nScoring after this update:\n- After applying the requested change, score the plan using the same score: portfolio_value_or_weight.\n- Current scoring rule: If constraints.objective_mode is maximize_value, maximize total_value. If it is minimize_weight_with_value_floor, minimize total_weight subject to value_floor..\n- The score components are: total_value, total_weight.\n- Keep using this plan output format: Return a JSON object with selected_items as a list of selected public item ids.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 6,
+   "request": "Operations asks for a checkpoint only: keep the current public objective and hard constraints, revalidate the plan, and change it only if it is no longer feasible.\n\nScoring after this update:\n- After applying the requested change, score the plan using the same score: portfolio_value_or_weight.\n- Current scoring rule: If constraints.objective_mode is maximize_value, maximize total_value. If it is minimize_weight_with_value_floor, minimize total_weight subject to value_floor..\n- The score components are: total_value, total_weight.\n- Keep using this plan output format: Return a JSON object with selected_items as a list of selected public item ids.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 7,
+   "request": "No new business event is reported for this stage. Refresh the solution against the current public tables.\n\nScoring after this update:\n- After applying the requested change, score the plan using the same score: portfolio_value_or_weight.\n- Current scoring rule: If constraints.objective_mode is maximize_value, maximize total_value. If it is minimize_weight_with_value_floor, minimize total_weight subject to value_floor..\n- The score components are: total_value, total_weight.\n- Keep using this plan output format: Return a JSON object with selected_items as a list of selected public item ids.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 8,
+   "request": "Treat this as a routine review. The model, objective terms, and public rows stay as they are; preserve feasibility under the current state.\n\nScoring after this update:\n- After applying the requested change, score the plan using the same score: portfolio_value_or_weight.\n- Current scoring rule: If constraints.objective_mode is maximize_value, maximize total_value. If it is minimize_weight_with_value_floor, minimize total_weight subject to value_floor..\n- The score components are: total_value, total_weight.\n- Keep using this plan output format: Return a JSON object with selected_items as a list of selected public item ids.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 9,
+   "request": "The planning team wants the current public contract revalidated without adding new constraints.\n\nScoring after this update:\n- After applying the requested change, score the plan using the same score: portfolio_value_or_weight.\n- Current scoring rule: If constraints.objective_mode is maximize_value, maximize total_value. If it is minimize_weight_with_value_floor, minimize total_weight subject to value_floor..\n- The score components are: total_value, total_weight.\n- Keep using this plan output format: Return a JSON object with selected_items as a list of selected public item ids.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 10,
+   "request": "A late value-model reset changes several public item scores without changing capacity or eligibility. Item I10 receives a value bonus of 10, item I11 receives a value penalty of 8, and item I05 receives a value bonus of 10. Rebuild the portfolio under the same feasible subset definition rather than carrying forward the old value ranking.\n\nScoring after this update:\n- After applying the requested change, score the plan using the same score: portfolio_value_or_weight.\n- Current scoring rule: If constraints.objective_mode is maximize_value, maximize total_value. If it is minimize_weight_with_value_floor, minimize total_weight subject to value_floor..\n- The score components are: total_value, total_weight.\n- Keep using this plan output format: Return a JSON object with selected_items as a list of selected public item ids.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 11,
+   "request": "Operations asks for a checkpoint only: keep the current public objective and hard constraints, revalidate the plan, and change it only if it is no longer feasible.\n\nScoring after this update:\n- After applying the requested change, score the plan using the same score: portfolio_value_or_weight.\n- Current scoring rule: If constraints.objective_mode is maximize_value, maximize total_value. If it is minimize_weight_with_value_floor, minimize total_weight subject to value_floor..\n- The score components are: total_value, total_weight.\n- Keep using this plan output format: Return a JSON object with selected_items as a list of selected public item ids.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 12,
+   "request": "No new business event is reported for this stage. Refresh the solution against the current public tables.\n\nScoring after this update:\n- After applying the requested change, score the plan using the same score: portfolio_value_or_weight.\n- Current scoring rule: If constraints.objective_mode is maximize_value, maximize total_value. If it is minimize_weight_with_value_floor, minimize total_weight subject to value_floor..\n- The score components are: total_value, total_weight.\n- Keep using this plan output format: Return a JSON object with selected_items as a list of selected public item ids.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  }
+ ]
+}

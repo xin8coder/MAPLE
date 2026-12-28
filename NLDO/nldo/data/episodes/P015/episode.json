@@ -1,0 +1,2900 @@
+{
+ "id": "P015",
+ "problem": "cloud_placement",
+ "source": "Cloud scheduling",
+ "multi_objective": true,
+ "objectives": [
+  "energy",
+  "load_imbalance"
+ ],
+ "request": "The instance data is provided in attached tables; treat the listed rows and columns as the source of truth. Assign active tasks to available compute resources. Rows with active=false are public candidate jobs that are not scheduled until a later update explicitly activates them. Respect current public CPU, memory, accelerator needs, and machine availability. Optimize energy and imbalance as main objectives and report SLA/latency/migration diagnostics without treating those diagnostics as hard feasibility constraints. Later updates may replace public workload requirements, machine capacity/accelerator profiles, availability, soft SLA, priority, energy, or carbon parameters. Place active cloud jobs onto available machines for the next scheduling window. Machines: M01 cpu 46 mem 80 gpu false, M02 cpu 34 mem 88 gpu true, M03 cpu 38 mem 96 gpu false, M04 cpu 42 mem 72 gpu false, M05 cpu 46 mem 80 gpu true, M06 cpu 34 mem 88 gpu false, M07 cpu 38 mem 96 gpu false, M08 cpu 42 mem 72 gpu true. Jobs: J001 cpu 9 mem 15 deadline 87 priority 4, J002 cpu 5 mem 4 deadline 98 priority 1, J003 cpu 10 mem 11 deadline 109 priority 2, J004 cpu 6 mem 18 deadline 120 priority 3, J005 cpu 2 mem 7 deadline 131 priority 4, J006 cpu 7 mem 14 deadline 142 priority 1, J007 cpu 3 mem 21 deadline 153 priority 2, J008 cpu 8 mem 10 deadline 164 priority 3, J009 cpu 4 mem 17 deadline 175 priority 4, J010 cpu 9 mem 6 deadline 186 priority 1, J011 cpu 5 mem 13 deadline 77 priority 2, J012 cpu 10 mem 20 deadline 88 priority 3, J013 cpu 6 mem 9 deadline 99 priority 4, J014 cpu 2 mem 16 deadline 110 priority 1, J015 cpu 7 mem 5 deadline 121 priority 2, J016 cpu 3 mem 12 deadline 132 priority 3, J017 cpu 8 mem 19 deadline 143 priority 4, J018 cpu 4 mem 8 deadline 154 priority 1, J019 cpu 9 mem 15 deadline 165 priority 2, J020 cpu 5 mem 4 deadline 176 priority 3, J021 cpu 10 mem 11 deadline 187 priority 4, J022 cpu 6 mem 18 deadline 78 priority 1, J023 cpu 2 mem 7 deadline 89 priority 2, J024 cpu 7 mem 14 deadline 100 priority 3, B22_01 cpu 5 mem 12 deadline 71 priority 4, B22_02 cpu 2 mem 5 deadline 75 priority 4, B22_03 cpu 3 mem 8 deadline 79 priority 4, B22_04 cpu 4 mem 11 deadline 83 priority 4, B22_05 cpu 5 mem 14 deadline 87 priority 4, B22_06 cpu 2 mem 7 deadline 91 priority 4, L001 cpu 10 mem 22 deadline 93 priority 4, L002 cpu 3 mem 31 deadline 104 priority 1, L003 cpu 8 mem 12 deadline 115 priority 2, L004 cpu 13 mem 21 deadline 126 priority 3, L005 cpu 6 mem 30 deadline 137 priority 4, L006 cpu 11 mem 11 deadline 148 priority 1, L007 cpu 4 mem 20 deadline 159 priority 2, L008 cpu 9 mem 29 deadline 170 priority 3, L009 cpu 14 mem 10 deadline 181 priority 4, L010 cpu 7 mem 19 deadline 192 priority 1, L011 cpu 12 mem 28 deadline 203 priority 2, L012 cpu 5 mem 9 deadline 214 priority 3, L013 cpu 10 mem 18 deadline 225 priority 4, L014 cpu 3 mem 27 deadline 236 priority 1, L015 cpu 8 mem 8 deadline 87 priority 2, L016 cpu 13 mem 17 deadline 98 priority 3, L017 cpu 6 mem 26 deadline 109 priority 4, L018 cpu 11 mem 7 deadline 120 priority 1, L019 cpu 4 mem 16 deadline 131 priority 2, L020 cpu 9 mem 25 deadline 142 priority 3, L021 cpu 14 mem 34 deadline 153 priority 4, L022 cpu 7 mem 15 deadline 164 priority 1, L023 cpu 12 mem 24 deadline 175 priority 2, L024 cpu 5 mem 33 deadline 186 priority 3, L025 cpu 10 mem 14 deadline 197 priority 4, L026 cpu 3 mem 23 deadline 208 priority 1, L027 cpu 8 mem 32 deadline 219 priority 2, L028 cpu 13 mem 13 deadline 230 priority 3, L029 cpu 6 mem 22 deadline 81 priority 4, L030 cpu 11 mem 31 deadline 92 priority 1, L031 cpu 4 mem 12 deadline 103 priority 2, L032 cpu 9 mem 21 deadline 114 priority 3, L033 cpu 14 mem 30 deadline 125 priority 4, L034 cpu 7 mem 11 deadline 136 priority 1, L035 cpu 12 mem 20 deadline 147 priority 2, L036 cpu 5 mem 29 deadline 158 priority 3, L037 cpu 10 mem 10 deadline 169 priority 4, L038 cpu 3 mem 19 deadline 180 priority 1, L039 cpu 8 mem 28 deadline 191 priority 2, L040 cpu 13 mem 9 deadline 202 priority 3. Jobs with active=false are public candidate jobs that are not scheduled until a later natural-language update explicitly activates them. Respect CPU, memory, GPU needs, and machine availability. Optimize two main criteria: energy use and load imbalance. Also report SLA violations, latency, and migrations as diagnostics; these diagnostics do not define feasibility.\n\nScoring rules:\n- Return a set of trade-off plans. Compare plans using these separate minimization goals, in order: energy, load_imbalance.\n- Feasibility rules: Every active public job row is assigned to exactly one available public machine. For each machine, assigned public cpu and mem must not exceed machine cpu and mem capacity. A gpu_required job may only be assigned to a public machine with gpu=true.\n- How to compute the score components:\n  * energy: read values from public machines, jobs, and global_params tables; formula: (sum(machine.energy_idle once for every machine assigned at least one active job) + sum(job.cpu * assigned_machine.energy_per_cpu over active jobs)) * global_params.energy_price * global_params.carbon_intensity; each missing global multiplier defaults to 1.\n  * load_imbalance: read values from public machines and jobs tables; formula: 100 * sum(abs(u[m] - mean_u) for every available machine m), where u[m]=sum(cpu of active jobs assigned to m)/machine.cpu and mean_u is the arithmetic mean over all available machines, including unused machines with zero utilization; do not use squared deviations or variance.\n- Overall scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- Also report these score components so the plan can be checked: energy, load_imbalance, sla_violations, latency.\n- Track these as reporting-only quantities, not feasibility rules: sla_violations, latency, migration_disruption.\n- Required plan output format: Return assignments as a mapping from each active public job id to one available public machine id.\n  Example shape: {'assignments': {'J001': 'M02'}}.\n- For a trade-off set, each candidate must use this plan format: Each archive candidate should contain a solution with job-to-machine assignments plus objectives for energy and load_imbalance.\n- Later natural-language updates preserve these objective terms unless they explicitly change a listed public term or public weight.\n- Do not introduce hard constraints that depend on the previous solution or the historical trajectory.",
+ "tables": {
+  "machines": "tables/machines.csv",
+  "jobs": "tables/jobs.csv",
+  "global_params": "tables/global_params.csv"
+ },
+ "output_format": {
+  "root_key": "assignments",
+  "description": "Return assignments as a mapping from each active public job id to one available public machine id.",
+  "example": {
+   "assignments": {
+    "J001": "M02"
+   }
+  },
+  "required_keys": [
+   "assignments"
+  ]
+ },
+ "scoring_rules": {
+  "objective_mode": "multi_objective",
+  "solution_cardinality": "pareto_archive",
+  "objective_sense": "minimize_all",
+  "objective_names": [
+   "energy",
+   "load_imbalance"
+  ],
+  "hard_constraints": [
+   "Every active public job row is assigned to exactly one available public machine.",
+   "For each machine, assigned public cpu and mem must not exceed machine cpu and mem capacity.",
+   "A gpu_required job may only be assigned to a public machine with gpu=true."
+  ],
+  "objective_terms": [
+   {
+    "name": "energy",
+    "kind": "pareto_objective",
+    "formula": "(sum(machine.energy_idle once for every machine assigned at least one active job) + sum(job.cpu * assigned_machine.energy_per_cpu over active jobs)) * global_params.energy_price * global_params.carbon_intensity; each missing global multiplier defaults to 1",
+    "source": "public machines, jobs, and global_params tables",
+    "required_diagnostic": true
+   },
+   {
+    "name": "load_imbalance",
+    "kind": "pareto_objective",
+    "formula": "100 * sum(abs(u[m] - mean_u) for every available machine m), where u[m]=sum(cpu of active jobs assigned to m)/machine.cpu and mean_u is the arithmetic mean over all available machines, including unused machines with zero utilization; do not use squared deviations or variance",
+    "source": "public machines and jobs tables",
+    "required_diagnostic": true
+   }
+  ],
+  "scalar_formula": "Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only.",
+  "candidate_archive_format": {
+   "description": "Each archive candidate should contain a solution with job-to-machine assignments plus objectives for energy and load_imbalance."
+  },
+  "update_contract": {
+   "preserve_terms_unless_explicitly_changed": true,
+   "data_updates_may_change": [
+    "jobs.cpu",
+    "jobs.mem",
+    "jobs.gpu_required",
+    "jobs.deadline",
+    "jobs.latency_sensitivity",
+    "jobs.priority",
+    "jobs.active",
+    "machines.cpu",
+    "machines.mem",
+    "machines.gpu",
+    "machines.available",
+    "machines.energy_idle",
+    "machines.energy_per_cpu",
+    "global_params.energy_price",
+    "global_params.carbon_intensity"
+   ],
+   "history_dependent_hard_constraints_allowed": false
+  },
+  "instruction": "Use public job/machine rows to compute both Pareto dimensions for each genome; diagnostics must not become hidden hard constraints."
+ },
+ "updates": [
+  {
+   "t": 1,
+   "request": "A latency-sensitive workload group burst-2 is identified among existing jobs J003, J004, J005, J006, J007. Increase their public priority by 1 and remember this group name for later updates. The job table remains fixed.\n\nKeep two separate objectives: total energy and load imbalance. Energy includes one idle charge per used machine plus CPU energy, with the whole total multiplied by both the current energy price and carbon intensity. Load imbalance is 100 times the sum of absolute deviations of CPU utilization from its mean over every available machine, including unused machines. Use this absolute-deviation definition, not variance. GPU compatibility, CPU and memory capacity, machine availability, and assignment of every active job remain hard requirements. Deadlines, latency and priorities remain diagnostics unless I explicitly change an objective.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: energy, load_imbalance.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: energy, load_imbalance.\n- Keep reporting these score components for checking: energy, load_imbalance, sla_violations, latency.\n- Keep using this plan output format: Return assignments as a mapping from each active public job id to one available public machine id.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 2,
+   "request": "Machine M04's energy_per_cpu increases by 0.055 because of thermal throttling, but its CPU and memory capacity stay unchanged.\n\nKeep two separate objectives: total energy and load imbalance. Energy includes one idle charge per used machine plus CPU energy, with the whole total multiplied by both the current energy price and carbon intensity. Load imbalance is 100 times the sum of absolute deviations of CPU utilization from its mean over every available machine, including unused machines. Use this absolute-deviation definition, not variance. GPU compatibility, CPU and memory capacity, machine availability, and assignment of every active job remain hard requirements. Deadlines, latency and priorities remain diagnostics unless I explicitly change an objective.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: energy, load_imbalance.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: energy, load_imbalance.\n- Keep reporting these score components for checking: energy, load_imbalance, sla_violations, latency.\n- Keep using this plan output format: Return assignments as a mapping from each active public job id to one available public machine id.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 3,
+   "request": "Soft SLA target for job J007 is tightened by 35 minutes after an escalation. This affects latency penalty, not hard feasibility.\n\nKeep two separate objectives: total energy and load imbalance. Energy includes one idle charge per used machine plus CPU energy, with the whole total multiplied by both the current energy price and carbon intensity. Load imbalance is 100 times the sum of absolute deviations of CPU utilization from its mean over every available machine, including unused machines. Use this absolute-deviation definition, not variance. GPU compatibility, CPU and memory capacity, machine availability, and assignment of every active job remain hard requirements. Deadlines, latency and priorities remain diagnostics unless I explicitly change an objective.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: energy, load_imbalance.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: energy, load_imbalance.\n- Keep reporting these score components for checking: energy, load_imbalance, sla_violations, latency.\n- Keep using this plan output format: Return assignments as a mapping from each active public job id to one available public machine id.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 4,
+   "request": "Energy price doubles for the next control window, so energy cost becomes much more important.\n\nKeep two separate objectives: total energy and load imbalance. Energy includes one idle charge per used machine plus CPU energy, with the whole total multiplied by both the current energy price and carbon intensity. Load imbalance is 100 times the sum of absolute deviations of CPU utilization from its mean over every available machine, including unused machines. Use this absolute-deviation definition, not variance. GPU compatibility, CPU and memory capacity, machine availability, and assignment of every active job remain hard requirements. Deadlines, latency and priorities remain diagnostics unless I explicitly change an objective.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: energy, load_imbalance.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: energy, load_imbalance.\n- Keep reporting these score components for checking: energy, load_imbalance, sla_violations, latency.\n- Keep using this plan output format: Return assignments as a mapping from each active public job id to one available public machine id.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 5,
+   "request": "The workload burst mentioned at the beginning now gets premium priority 5; infer the affected jobs from memory.\n\nKeep two separate objectives: total energy and load imbalance. Energy includes one idle charge per used machine plus CPU energy, with the whole total multiplied by both the current energy price and carbon intensity. Load imbalance is 100 times the sum of absolute deviations of CPU utilization from its mean over every available machine, including unused machines. Use this absolute-deviation definition, not variance. GPU compatibility, CPU and memory capacity, machine availability, and assignment of every active job remain hard requirements. Deadlines, latency and priorities remain diagnostics unless I explicitly change an objective.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: energy, load_imbalance.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: energy, load_imbalance.\n- Keep reporting these score components for checking: energy, load_imbalance, sla_violations, latency.\n- Keep using this plan output format: Return assignments as a mapping from each active public job id to one available public machine id.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 6,
+   "request": "A carbon-aware operating window starts: machine M06's energy_idle increases by 1.6, carbon_intensity rises to 1.80, and energy_price is set to 1.25. This changes the energy-versus-balance trade-off without changing the machine set or capacities.\n\nKeep two separate objectives: total energy and load imbalance. Energy includes one idle charge per used machine plus CPU energy, with the whole total multiplied by both the current energy price and carbon intensity. Load imbalance is 100 times the sum of absolute deviations of CPU utilization from its mean over every available machine, including unused machines. Use this absolute-deviation definition, not variance. GPU compatibility, CPU and memory capacity, machine availability, and assignment of every active job remain hard requirements. Deadlines, latency and priorities remain diagnostics unless I explicitly change an objective.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: energy, load_imbalance.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: energy, load_imbalance.\n- Keep reporting these score components for checking: energy, load_imbalance, sla_violations, latency.\n- Keep using this plan output format: Return assignments as a mapping from each active public job id to one available public machine id.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 7,
+   "request": "Existing analytics-like job J020 becomes less urgent: reduce its priority by 1 and extend its soft SLA target by 25 minutes. The active job set remains fixed.\n\nKeep two separate objectives: total energy and load imbalance. Energy includes one idle charge per used machine plus CPU energy, with the whole total multiplied by both the current energy price and carbon intensity. Load imbalance is 100 times the sum of absolute deviations of CPU utilization from its mean over every available machine, including unused machines. Use this absolute-deviation definition, not variance. GPU compatibility, CPU and memory capacity, machine availability, and assignment of every active job remain hard requirements. Deadlines, latency and priorities remain diagnostics unless I explicitly change an objective.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: energy, load_imbalance.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: energy, load_imbalance.\n- Keep reporting these score components for checking: energy, load_imbalance, sla_violations, latency.\n- Keep using this plan output format: Return assignments as a mapping from each active public job id to one available public machine id.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 8,
+   "request": "A balancing directive follows the scarcity window: energy_price drops to 0.70 while carbon_intensity remains elevated at 1.35. The plan should now expose better load balance instead of simply minimizing energy.\n\nKeep two separate objectives: total energy and load imbalance. Energy includes one idle charge per used machine plus CPU energy, with the whole total multiplied by both the current energy price and carbon intensity. Load imbalance is 100 times the sum of absolute deviations of CPU utilization from its mean over every available machine, including unused machines. Use this absolute-deviation definition, not variance. GPU compatibility, CPU and memory capacity, machine availability, and assignment of every active job remain hard requirements. Deadlines, latency and priorities remain diagnostics unless I explicitly change an objective.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: energy, load_imbalance.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: energy, load_imbalance.\n- Keep reporting these score components for checking: energy, load_imbalance, sla_violations, latency.\n- Keep using this plan output format: Return assignments as a mapping from each active public job id to one available public machine id.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 9,
+   "request": "Operations relaxes the analytics job J020 by extending its soft SLA target by 30 minutes, and carbon_intensity is set to 1.10.\n\nKeep two separate objectives: total energy and load imbalance. Energy includes one idle charge per used machine plus CPU energy, with the whole total multiplied by both the current energy price and carbon intensity. Load imbalance is 100 times the sum of absolute deviations of CPU utilization from its mean over every available machine, including unused machines. Use this absolute-deviation definition, not variance. GPU compatibility, CPU and memory capacity, machine availability, and assignment of every active job remain hard requirements. Deadlines, latency and priorities remain diagnostics unless I explicitly change an objective.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: energy, load_imbalance.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: energy, load_imbalance.\n- Keep reporting these score components for checking: energy, load_imbalance, sla_violations, latency.\n- Keep using this plan output format: Return assignments as a mapping from each active public job id to one available public machine id.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 10,
+   "request": "A late reset changes energy and service priorities over the same jobs. Machine M04's energy_per_cpu is reduced by 0.04; machine M07's energy_idle increases by 2.2; energy_price is set to 0.60 and carbon_intensity to 0.85. Existing jobs J012, J013, J014, J015, J016 receive priority +1 and soft SLA targets tightened by 20 minutes. The objective trade-off has moved, but current feasibility is still judged over the same fixed public resource and job set.\n\nKeep two separate objectives: total energy and load imbalance. Energy includes one idle charge per used machine plus CPU energy, with the whole total multiplied by both the current energy price and carbon intensity. Load imbalance is 100 times the sum of absolute deviations of CPU utilization from its mean over every available machine, including unused machines. Use this absolute-deviation definition, not variance. GPU compatibility, CPU and memory capacity, machine availability, and assignment of every active job remain hard requirements. Deadlines, latency and priorities remain diagnostics unless I explicitly change an objective.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: energy, load_imbalance.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: energy, load_imbalance.\n- Keep reporting these score components for checking: energy, load_imbalance, sla_violations, latency.\n- Keep using this plan output format: Return assignments as a mapping from each active public job id to one available public machine id.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields."
+  },
+  {
+   "t": 11,
+   "request": "A cluster-wide hardware and workload reset activates public regime A. Activate the prelisted late-window jobs, replace every machine's CPU, memory, GPU, availability, idle-energy, and per-CPU energy fields and replace every active job's CPU, memory, GPU requirement, deadline, latency sensitivity, and priority by the supplied rows. Job and machine IDs remain unchanged, and the placement encoding and two objective definitions remain unchanged. Also replace energy_price and carbon_intensity by the supplied current values.\n\nKeep two separate objectives: total energy and load imbalance. Energy includes one idle charge per used machine plus CPU energy, with the whole total multiplied by both the current energy price and carbon intensity. Load imbalance is 100 times the sum of absolute deviations of CPU utilization from its mean over every available machine, including unused machines. Use this absolute-deviation definition, not variance. GPU compatibility, CPU and memory capacity, machine availability, and assignment of every active job remain hard requirements. Deadlines, latency and priorities remain diagnostics unless I explicitly change an objective.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: energy, load_imbalance.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: energy, load_imbalance.\n- Keep reporting these score components for checking: energy, load_imbalance, sla_violations, latency.\n- Keep using this plan output format: Return assignments as a mapping from each active public job id to one available public machine id.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields.",
+   "data_patch": {
+    "operations": [
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "machines"
+      ],
+      "match": {
+       "id": "M01"
+      },
+      "values": {
+       "cpu": 32,
+       "mem": 78,
+       "energy_idle": 24.0,
+       "energy_per_cpu": 0.705,
+       "available": true,
+       "gpu": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "machines"
+      ],
+      "match": {
+       "id": "M02"
+      },
+      "values": {
+       "cpu": 24,
+       "mem": 62,
+       "energy_idle": 17.0,
+       "energy_per_cpu": 0.48,
+       "available": true,
+       "gpu": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "machines"
+      ],
+      "match": {
+       "id": "M03"
+      },
+      "values": {
+       "cpu": 24,
+       "mem": 62,
+       "energy_idle": 21.2,
+       "energy_per_cpu": 0.615,
+       "available": true,
+       "gpu": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "machines"
+      ],
+      "match": {
+       "id": "M04"
+      },
+      "values": {
+       "cpu": 24,
+       "mem": 62,
+       "energy_idle": 25.4,
+       "energy_per_cpu": 0.75,
+       "available": true,
+       "gpu": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "machines"
+      ],
+      "match": {
+       "id": "M05"
+      },
+      "values": {
+       "cpu": 160,
+       "mem": 354,
+       "energy_idle": 6.1,
+       "energy_per_cpu": 0.125,
+       "available": true,
+       "gpu": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "machines"
+      ],
+      "match": {
+       "id": "M06"
+      },
+      "values": {
+       "cpu": 160,
+       "mem": 354,
+       "energy_idle": 9.4,
+       "energy_per_cpu": 0.23,
+       "available": true,
+       "gpu": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "machines"
+      ],
+      "match": {
+       "id": "M07"
+      },
+      "values": {
+       "cpu": 160,
+       "mem": 354,
+       "energy_idle": 12.7,
+       "energy_per_cpu": 0.335,
+       "available": true,
+       "gpu": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "machines"
+      ],
+      "match": {
+       "id": "M08"
+      },
+      "values": {
+       "cpu": 170,
+       "mem": 378,
+       "energy_idle": 7.2,
+       "energy_per_cpu": 0.16,
+       "available": true,
+       "gpu": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J001"
+      },
+      "values": {
+       "cpu": 10,
+       "mem": 22,
+       "deadline": 51,
+       "latency_sensitivity": 1.31,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J002"
+      },
+      "values": {
+       "cpu": 11,
+       "mem": 11,
+       "deadline": 229,
+       "latency_sensitivity": 0.87,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J003"
+      },
+      "values": {
+       "cpu": 12,
+       "mem": 28,
+       "deadline": 197,
+       "latency_sensitivity": 1.97,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J004"
+      },
+      "values": {
+       "cpu": 13,
+       "mem": 17,
+       "deadline": 165,
+       "latency_sensitivity": 1.53,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J005"
+      },
+      "values": {
+       "cpu": 14,
+       "mem": 34,
+       "deadline": 133,
+       "latency_sensitivity": 1.09,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J006"
+      },
+      "values": {
+       "cpu": 3,
+       "mem": 23,
+       "deadline": 101,
+       "latency_sensitivity": 0.65,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J007"
+      },
+      "values": {
+       "cpu": 4,
+       "mem": 12,
+       "deadline": 69,
+       "latency_sensitivity": 1.75,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J008"
+      },
+      "values": {
+       "cpu": 5,
+       "mem": 29,
+       "deadline": 37,
+       "latency_sensitivity": 1.31,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J009"
+      },
+      "values": {
+       "cpu": 6,
+       "mem": 18,
+       "deadline": 215,
+       "latency_sensitivity": 0.87,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J010"
+      },
+      "values": {
+       "cpu": 7,
+       "mem": 7,
+       "deadline": 183,
+       "latency_sensitivity": 1.97,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J011"
+      },
+      "values": {
+       "cpu": 8,
+       "mem": 24,
+       "deadline": 151,
+       "latency_sensitivity": 1.53,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J012"
+      },
+      "values": {
+       "cpu": 9,
+       "mem": 13,
+       "deadline": 119,
+       "latency_sensitivity": 1.09,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J013"
+      },
+      "values": {
+       "cpu": 10,
+       "mem": 30,
+       "deadline": 87,
+       "latency_sensitivity": 0.65,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J014"
+      },
+      "values": {
+       "cpu": 3,
+       "mem": 31,
+       "deadline": 83,
+       "latency_sensitivity": 1.53,
+       "priority": 5,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J015"
+      },
+      "values": {
+       "cpu": 4,
+       "mem": 20,
+       "deadline": 51,
+       "latency_sensitivity": 1.09,
+       "priority": 5,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J016"
+      },
+      "values": {
+       "cpu": 5,
+       "mem": 9,
+       "deadline": 229,
+       "latency_sensitivity": 0.65,
+       "priority": 5,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J017"
+      },
+      "values": {
+       "cpu": 6,
+       "mem": 26,
+       "deadline": 197,
+       "latency_sensitivity": 1.75,
+       "priority": 5,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J018"
+      },
+      "values": {
+       "cpu": 7,
+       "mem": 15,
+       "deadline": 165,
+       "latency_sensitivity": 1.31,
+       "priority": 5,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J019"
+      },
+      "values": {
+       "cpu": 8,
+       "mem": 32,
+       "deadline": 133,
+       "latency_sensitivity": 0.87,
+       "priority": 5,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J020"
+      },
+      "values": {
+       "cpu": 9,
+       "mem": 21,
+       "deadline": 101,
+       "latency_sensitivity": 1.97,
+       "priority": 5,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J021"
+      },
+      "values": {
+       "cpu": 10,
+       "mem": 10,
+       "deadline": 69,
+       "latency_sensitivity": 1.53,
+       "priority": 5,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J022"
+      },
+      "values": {
+       "cpu": 11,
+       "mem": 27,
+       "deadline": 37,
+       "latency_sensitivity": 1.09,
+       "priority": 5,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J023"
+      },
+      "values": {
+       "cpu": 12,
+       "mem": 16,
+       "deadline": 215,
+       "latency_sensitivity": 0.65,
+       "priority": 5,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J024"
+      },
+      "values": {
+       "cpu": 13,
+       "mem": 33,
+       "deadline": 183,
+       "latency_sensitivity": 1.75,
+       "priority": 5,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L001"
+      },
+      "values": {
+       "cpu": 14,
+       "mem": 22,
+       "deadline": 151,
+       "latency_sensitivity": 1.31,
+       "priority": 5,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L002"
+      },
+      "values": {
+       "cpu": 3,
+       "mem": 11,
+       "deadline": 119,
+       "latency_sensitivity": 0.87,
+       "priority": 5,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L003"
+      },
+      "values": {
+       "cpu": 8,
+       "mem": 12,
+       "deadline": 115,
+       "latency_sensitivity": 1.75,
+       "priority": 3,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L004"
+      },
+      "values": {
+       "cpu": 9,
+       "mem": 29,
+       "deadline": 83,
+       "latency_sensitivity": 1.31,
+       "priority": 3,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L005"
+      },
+      "values": {
+       "cpu": 10,
+       "mem": 18,
+       "deadline": 51,
+       "latency_sensitivity": 0.87,
+       "priority": 3,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L006"
+      },
+      "values": {
+       "cpu": 11,
+       "mem": 7,
+       "deadline": 229,
+       "latency_sensitivity": 1.97,
+       "priority": 3,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L007"
+      },
+      "values": {
+       "cpu": 12,
+       "mem": 24,
+       "deadline": 197,
+       "latency_sensitivity": 1.53,
+       "priority": 3,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L008"
+      },
+      "values": {
+       "cpu": 13,
+       "mem": 13,
+       "deadline": 165,
+       "latency_sensitivity": 1.09,
+       "priority": 3,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L009"
+      },
+      "values": {
+       "cpu": 14,
+       "mem": 30,
+       "deadline": 133,
+       "latency_sensitivity": 0.65,
+       "priority": 3,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L010"
+      },
+      "values": {
+       "cpu": 3,
+       "mem": 19,
+       "deadline": 101,
+       "latency_sensitivity": 1.75,
+       "priority": 3,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L011"
+      },
+      "values": {
+       "cpu": 4,
+       "mem": 8,
+       "deadline": 69,
+       "latency_sensitivity": 1.31,
+       "priority": 3,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L012"
+      },
+      "values": {
+       "cpu": 5,
+       "mem": 25,
+       "deadline": 37,
+       "latency_sensitivity": 0.87,
+       "priority": 3,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L013"
+      },
+      "values": {
+       "cpu": 6,
+       "mem": 14,
+       "deadline": 215,
+       "latency_sensitivity": 1.97,
+       "priority": 3,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L014"
+      },
+      "values": {
+       "cpu": 7,
+       "mem": 31,
+       "deadline": 183,
+       "latency_sensitivity": 1.53,
+       "priority": 3,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L015"
+      },
+      "values": {
+       "cpu": 8,
+       "mem": 20,
+       "deadline": 151,
+       "latency_sensitivity": 1.09,
+       "priority": 3,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L016"
+      },
+      "values": {
+       "cpu": 13,
+       "mem": 21,
+       "deadline": 147,
+       "latency_sensitivity": 1.97,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L017"
+      },
+      "values": {
+       "cpu": 14,
+       "mem": 10,
+       "deadline": 115,
+       "latency_sensitivity": 1.53,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L018"
+      },
+      "values": {
+       "cpu": 3,
+       "mem": 27,
+       "deadline": 83,
+       "latency_sensitivity": 1.09,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L019"
+      },
+      "values": {
+       "cpu": 4,
+       "mem": 16,
+       "deadline": 51,
+       "latency_sensitivity": 0.65,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L020"
+      },
+      "values": {
+       "cpu": 5,
+       "mem": 33,
+       "deadline": 229,
+       "latency_sensitivity": 1.75,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L021"
+      },
+      "values": {
+       "cpu": 6,
+       "mem": 22,
+       "deadline": 197,
+       "latency_sensitivity": 1.31,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L022"
+      },
+      "values": {
+       "cpu": 7,
+       "mem": 11,
+       "deadline": 165,
+       "latency_sensitivity": 0.87,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L023"
+      },
+      "values": {
+       "cpu": 8,
+       "mem": 28,
+       "deadline": 133,
+       "latency_sensitivity": 1.97,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L024"
+      },
+      "values": {
+       "cpu": 9,
+       "mem": 17,
+       "deadline": 101,
+       "latency_sensitivity": 1.53,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L025"
+      },
+      "values": {
+       "cpu": 10,
+       "mem": 34,
+       "deadline": 69,
+       "latency_sensitivity": 1.09,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L026"
+      },
+      "values": {
+       "cpu": 11,
+       "mem": 23,
+       "deadline": 37,
+       "latency_sensitivity": 0.65,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L027"
+      },
+      "values": {
+       "cpu": 12,
+       "mem": 12,
+       "deadline": 215,
+       "latency_sensitivity": 1.75,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L028"
+      },
+      "values": {
+       "cpu": 5,
+       "mem": 13,
+       "deadline": 211,
+       "latency_sensitivity": 1.09,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L029"
+      },
+      "values": {
+       "cpu": 6,
+       "mem": 30,
+       "deadline": 179,
+       "latency_sensitivity": 0.65,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L030"
+      },
+      "values": {
+       "cpu": 7,
+       "mem": 19,
+       "deadline": 147,
+       "latency_sensitivity": 1.75,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L031"
+      },
+      "values": {
+       "cpu": 8,
+       "mem": 8,
+       "deadline": 115,
+       "latency_sensitivity": 1.31,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L032"
+      },
+      "values": {
+       "cpu": 9,
+       "mem": 25,
+       "deadline": 83,
+       "latency_sensitivity": 0.87,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L033"
+      },
+      "values": {
+       "cpu": 10,
+       "mem": 14,
+       "deadline": 51,
+       "latency_sensitivity": 1.97,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L034"
+      },
+      "values": {
+       "cpu": 11,
+       "mem": 31,
+       "deadline": 229,
+       "latency_sensitivity": 1.53,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L035"
+      },
+      "values": {
+       "cpu": 12,
+       "mem": 20,
+       "deadline": 197,
+       "latency_sensitivity": 1.09,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L036"
+      },
+      "values": {
+       "cpu": 13,
+       "mem": 9,
+       "deadline": 165,
+       "latency_sensitivity": 0.65,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L037"
+      },
+      "values": {
+       "cpu": 14,
+       "mem": 26,
+       "deadline": 133,
+       "latency_sensitivity": 1.75,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L038"
+      },
+      "values": {
+       "cpu": 3,
+       "mem": 15,
+       "deadline": 101,
+       "latency_sensitivity": 1.31,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L039"
+      },
+      "values": {
+       "cpu": 4,
+       "mem": 32,
+       "deadline": 69,
+       "latency_sensitivity": 0.87,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L040"
+      },
+      "values": {
+       "cpu": 5,
+       "mem": 21,
+       "deadline": 37,
+       "latency_sensitivity": 1.97,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "set_value",
+      "path": [
+       "tables",
+       "global_params",
+       "energy_price"
+      ],
+      "value": 3.4
+     },
+     {
+      "op": "set_value",
+      "path": [
+       "tables",
+       "global_params",
+       "carbon_intensity"
+      ],
+      "value": 2.6
+     }
+    ],
+    "reason": "Deterministic public table replacement for late-11-p02"
+   }
+  },
+  {
+   "t": 12,
+   "request": "A cluster-wide hardware and workload reset activates public regime B. Activate the prelisted late-window jobs, replace every machine's CPU, memory, GPU, availability, idle-energy, and per-CPU energy fields and replace every active job's CPU, memory, GPU requirement, deadline, latency sensitivity, and priority by the supplied rows. Job and machine IDs remain unchanged, and the placement encoding and two objective definitions remain unchanged. Also replace energy_price and carbon_intensity by the supplied current values.\n\nKeep two separate objectives: total energy and load imbalance. Energy includes one idle charge per used machine plus CPU energy, with the whole total multiplied by both the current energy price and carbon intensity. Load imbalance is 100 times the sum of absolute deviations of CPU utilization from its mean over every available machine, including unused machines. Use this absolute-deviation definition, not variance. GPU compatibility, CPU and memory capacity, machine availability, and assignment of every active job remain hard requirements. Deadlines, latency and priorities remain diagnostics unless I explicitly change an objective.\n\nScoring after this update:\n- After applying the requested change, compare trade-off plans using the same separate goals, in order: energy, load_imbalance.\n- Current scoring rule: Pareto objectives are not scalarized; base_scalar may be their sum plus penalties for ranking only..\n- The score components are: energy, load_imbalance.\n- Keep reporting these score components for checking: energy, load_imbalance, sla_violations, latency.\n- Keep using this plan output format: Return assignments as a mapping from each active public job id to one available public machine id.\n- If this update changes a weight, target, due time, priority, cost, emission, energy, or policy value, use the updated value in the same scoring rule.\n- If this update explicitly changes the scoring rule, use the new rule stated above and keep all unchanged terms as before.\n- Do not introduce hard constraints that depend on the previous solution or historical trajectory; history may only resolve references to public entities or public fields.",
+   "data_patch": {
+    "operations": [
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "machines"
+      ],
+      "match": {
+       "id": "M01"
+      },
+      "values": {
+       "cpu": 160,
+       "mem": 354,
+       "energy_idle": 12.7,
+       "energy_per_cpu": 0.335,
+       "available": true,
+       "gpu": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "machines"
+      ],
+      "match": {
+       "id": "M02"
+      },
+      "values": {
+       "cpu": 160,
+       "mem": 354,
+       "energy_idle": 9.4,
+       "energy_per_cpu": 0.23,
+       "available": true,
+       "gpu": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "machines"
+      ],
+      "match": {
+       "id": "M03"
+      },
+      "values": {
+       "cpu": 160,
+       "mem": 354,
+       "energy_idle": 6.1,
+       "energy_per_cpu": 0.125,
+       "available": true,
+       "gpu": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "machines"
+      ],
+      "match": {
+       "id": "M04"
+      },
+      "values": {
+       "cpu": 150,
+       "mem": 330,
+       "energy_idle": 11.6,
+       "energy_per_cpu": 0.3,
+       "available": true,
+       "gpu": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "machines"
+      ],
+      "match": {
+       "id": "M05"
+      },
+      "values": {
+       "cpu": 24,
+       "mem": 62,
+       "energy_idle": 21.2,
+       "energy_per_cpu": 0.615,
+       "available": true,
+       "gpu": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "machines"
+      ],
+      "match": {
+       "id": "M06"
+      },
+      "values": {
+       "cpu": 24,
+       "mem": 62,
+       "energy_idle": 17.0,
+       "energy_per_cpu": 0.48,
+       "available": true,
+       "gpu": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "machines"
+      ],
+      "match": {
+       "id": "M07"
+      },
+      "values": {
+       "cpu": 32,
+       "mem": 78,
+       "energy_idle": 24.0,
+       "energy_per_cpu": 0.705,
+       "available": true,
+       "gpu": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "machines"
+      ],
+      "match": {
+       "id": "M08"
+      },
+      "values": {
+       "cpu": 32,
+       "mem": 78,
+       "energy_idle": 19.8,
+       "energy_per_cpu": 0.57,
+       "available": true,
+       "gpu": false
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J001"
+      },
+      "values": {
+       "cpu": 3,
+       "mem": 31,
+       "deadline": 44,
+       "latency_sensitivity": 1.53,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J002"
+      },
+      "values": {
+       "cpu": 14,
+       "mem": 10,
+       "deadline": 208,
+       "latency_sensitivity": 1.53,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J003"
+      },
+      "values": {
+       "cpu": 13,
+       "mem": 17,
+       "deadline": 162,
+       "latency_sensitivity": 1.53,
+       "priority": 3,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J004"
+      },
+      "values": {
+       "cpu": 12,
+       "mem": 24,
+       "deadline": 116,
+       "latency_sensitivity": 1.53,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J005"
+      },
+      "values": {
+       "cpu": 11,
+       "mem": 31,
+       "deadline": 70,
+       "latency_sensitivity": 1.53,
+       "priority": 5,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J006"
+      },
+      "values": {
+       "cpu": 10,
+       "mem": 10,
+       "deadline": 234,
+       "latency_sensitivity": 1.53,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J007"
+      },
+      "values": {
+       "cpu": 9,
+       "mem": 17,
+       "deadline": 188,
+       "latency_sensitivity": 1.53,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J008"
+      },
+      "values": {
+       "cpu": 8,
+       "mem": 24,
+       "deadline": 142,
+       "latency_sensitivity": 1.53,
+       "priority": 3,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J009"
+      },
+      "values": {
+       "cpu": 7,
+       "mem": 31,
+       "deadline": 96,
+       "latency_sensitivity": 1.53,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J010"
+      },
+      "values": {
+       "cpu": 10,
+       "mem": 22,
+       "deadline": 78,
+       "latency_sensitivity": 1.31,
+       "priority": 3,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J011"
+      },
+      "values": {
+       "cpu": 9,
+       "mem": 29,
+       "deadline": 32,
+       "latency_sensitivity": 1.31,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J012"
+      },
+      "values": {
+       "cpu": 8,
+       "mem": 8,
+       "deadline": 196,
+       "latency_sensitivity": 1.31,
+       "priority": 5,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J013"
+      },
+      "values": {
+       "cpu": 7,
+       "mem": 15,
+       "deadline": 150,
+       "latency_sensitivity": 1.31,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J014"
+      },
+      "values": {
+       "cpu": 6,
+       "mem": 22,
+       "deadline": 104,
+       "latency_sensitivity": 1.31,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J015"
+      },
+      "values": {
+       "cpu": 5,
+       "mem": 29,
+       "deadline": 58,
+       "latency_sensitivity": 1.31,
+       "priority": 3,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J016"
+      },
+      "values": {
+       "cpu": 4,
+       "mem": 8,
+       "deadline": 222,
+       "latency_sensitivity": 1.31,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J017"
+      },
+      "values": {
+       "cpu": 3,
+       "mem": 15,
+       "deadline": 176,
+       "latency_sensitivity": 1.31,
+       "priority": 5,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J018"
+      },
+      "values": {
+       "cpu": 14,
+       "mem": 22,
+       "deadline": 130,
+       "latency_sensitivity": 1.31,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J019"
+      },
+      "values": {
+       "cpu": 5,
+       "mem": 13,
+       "deadline": 112,
+       "latency_sensitivity": 1.09,
+       "priority": 5,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J020"
+      },
+      "values": {
+       "cpu": 4,
+       "mem": 20,
+       "deadline": 66,
+       "latency_sensitivity": 1.09,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J021"
+      },
+      "values": {
+       "cpu": 3,
+       "mem": 27,
+       "deadline": 230,
+       "latency_sensitivity": 1.09,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J022"
+      },
+      "values": {
+       "cpu": 14,
+       "mem": 34,
+       "deadline": 184,
+       "latency_sensitivity": 1.09,
+       "priority": 3,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J023"
+      },
+      "values": {
+       "cpu": 13,
+       "mem": 13,
+       "deadline": 138,
+       "latency_sensitivity": 1.09,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "J024"
+      },
+      "values": {
+       "cpu": 12,
+       "mem": 20,
+       "deadline": 92,
+       "latency_sensitivity": 1.09,
+       "priority": 5,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L001"
+      },
+      "values": {
+       "cpu": 11,
+       "mem": 27,
+       "deadline": 46,
+       "latency_sensitivity": 1.09,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L002"
+      },
+      "values": {
+       "cpu": 10,
+       "mem": 34,
+       "deadline": 210,
+       "latency_sensitivity": 1.09,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L003"
+      },
+      "values": {
+       "cpu": 9,
+       "mem": 13,
+       "deadline": 164,
+       "latency_sensitivity": 1.09,
+       "priority": 3,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L004"
+      },
+      "values": {
+       "cpu": 8,
+       "mem": 20,
+       "deadline": 118,
+       "latency_sensitivity": 1.09,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L005"
+      },
+      "values": {
+       "cpu": 11,
+       "mem": 11,
+       "deadline": 100,
+       "latency_sensitivity": 0.87,
+       "priority": 3,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L006"
+      },
+      "values": {
+       "cpu": 10,
+       "mem": 18,
+       "deadline": 54,
+       "latency_sensitivity": 0.87,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L007"
+      },
+      "values": {
+       "cpu": 9,
+       "mem": 25,
+       "deadline": 218,
+       "latency_sensitivity": 0.87,
+       "priority": 5,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L008"
+      },
+      "values": {
+       "cpu": 8,
+       "mem": 32,
+       "deadline": 172,
+       "latency_sensitivity": 0.87,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L009"
+      },
+      "values": {
+       "cpu": 7,
+       "mem": 11,
+       "deadline": 126,
+       "latency_sensitivity": 0.87,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L010"
+      },
+      "values": {
+       "cpu": 6,
+       "mem": 18,
+       "deadline": 80,
+       "latency_sensitivity": 0.87,
+       "priority": 3,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L011"
+      },
+      "values": {
+       "cpu": 5,
+       "mem": 25,
+       "deadline": 34,
+       "latency_sensitivity": 0.87,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L012"
+      },
+      "values": {
+       "cpu": 4,
+       "mem": 32,
+       "deadline": 198,
+       "latency_sensitivity": 0.87,
+       "priority": 5,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L013"
+      },
+      "values": {
+       "cpu": 3,
+       "mem": 11,
+       "deadline": 152,
+       "latency_sensitivity": 0.87,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L014"
+      },
+      "values": {
+       "cpu": 6,
+       "mem": 30,
+       "deadline": 134,
+       "latency_sensitivity": 0.65,
+       "priority": 5,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L015"
+      },
+      "values": {
+       "cpu": 5,
+       "mem": 9,
+       "deadline": 88,
+       "latency_sensitivity": 0.65,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L016"
+      },
+      "values": {
+       "cpu": 4,
+       "mem": 16,
+       "deadline": 42,
+       "latency_sensitivity": 0.65,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L017"
+      },
+      "values": {
+       "cpu": 3,
+       "mem": 23,
+       "deadline": 206,
+       "latency_sensitivity": 0.65,
+       "priority": 3,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L018"
+      },
+      "values": {
+       "cpu": 14,
+       "mem": 30,
+       "deadline": 160,
+       "latency_sensitivity": 0.65,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L019"
+      },
+      "values": {
+       "cpu": 13,
+       "mem": 9,
+       "deadline": 114,
+       "latency_sensitivity": 0.65,
+       "priority": 5,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L020"
+      },
+      "values": {
+       "cpu": 12,
+       "mem": 16,
+       "deadline": 68,
+       "latency_sensitivity": 0.65,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L021"
+      },
+      "values": {
+       "cpu": 11,
+       "mem": 23,
+       "deadline": 232,
+       "latency_sensitivity": 0.65,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L022"
+      },
+      "values": {
+       "cpu": 10,
+       "mem": 30,
+       "deadline": 186,
+       "latency_sensitivity": 0.65,
+       "priority": 3,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L023"
+      },
+      "values": {
+       "cpu": 13,
+       "mem": 21,
+       "deadline": 168,
+       "latency_sensitivity": 1.97,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L024"
+      },
+      "values": {
+       "cpu": 12,
+       "mem": 28,
+       "deadline": 122,
+       "latency_sensitivity": 1.97,
+       "priority": 3,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L025"
+      },
+      "values": {
+       "cpu": 11,
+       "mem": 7,
+       "deadline": 76,
+       "latency_sensitivity": 1.97,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L026"
+      },
+      "values": {
+       "cpu": 10,
+       "mem": 14,
+       "deadline": 240,
+       "latency_sensitivity": 1.97,
+       "priority": 5,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L027"
+      },
+      "values": {
+       "cpu": 9,
+       "mem": 21,
+       "deadline": 194,
+       "latency_sensitivity": 1.97,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L028"
+      },
+      "values": {
+       "cpu": 8,
+       "mem": 28,
+       "deadline": 148,
+       "latency_sensitivity": 1.97,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L029"
+      },
+      "values": {
+       "cpu": 7,
+       "mem": 7,
+       "deadline": 102,
+       "latency_sensitivity": 1.97,
+       "priority": 3,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L030"
+      },
+      "values": {
+       "cpu": 6,
+       "mem": 14,
+       "deadline": 56,
+       "latency_sensitivity": 1.97,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L031"
+      },
+      "values": {
+       "cpu": 5,
+       "mem": 21,
+       "deadline": 220,
+       "latency_sensitivity": 1.97,
+       "priority": 5,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L032"
+      },
+      "values": {
+       "cpu": 8,
+       "mem": 12,
+       "deadline": 202,
+       "latency_sensitivity": 1.75,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L033"
+      },
+      "values": {
+       "cpu": 7,
+       "mem": 19,
+       "deadline": 156,
+       "latency_sensitivity": 1.75,
+       "priority": 5,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L034"
+      },
+      "values": {
+       "cpu": 6,
+       "mem": 26,
+       "deadline": 110,
+       "latency_sensitivity": 1.75,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L035"
+      },
+      "values": {
+       "cpu": 5,
+       "mem": 33,
+       "deadline": 64,
+       "latency_sensitivity": 1.75,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L036"
+      },
+      "values": {
+       "cpu": 4,
+       "mem": 12,
+       "deadline": 228,
+       "latency_sensitivity": 1.75,
+       "priority": 3,
+       "gpu_required": true,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L037"
+      },
+      "values": {
+       "cpu": 3,
+       "mem": 19,
+       "deadline": 182,
+       "latency_sensitivity": 1.75,
+       "priority": 4,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L038"
+      },
+      "values": {
+       "cpu": 14,
+       "mem": 26,
+       "deadline": 136,
+       "latency_sensitivity": 1.75,
+       "priority": 5,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L039"
+      },
+      "values": {
+       "cpu": 13,
+       "mem": 33,
+       "deadline": 90,
+       "latency_sensitivity": 1.75,
+       "priority": 1,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "update_row",
+      "path": [
+       "tables",
+       "jobs"
+      ],
+      "match": {
+       "id": "L040"
+      },
+      "values": {
+       "cpu": 12,
+       "mem": 12,
+       "deadline": 44,
+       "latency_sensitivity": 1.75,
+       "priority": 2,
+       "gpu_required": false,
+       "active": true
+      }
+     },
+     {
+      "op": "set_value",
+      "path": [
+       "tables",
+       "global_params",
+       "energy_price"
+      ],
+      "value": 0.48
+     },
+     {
+      "op": "set_value",
+      "path": [
+       "tables",
+       "global_params",
+       "carbon_intensity"
+      ],
+      "value": 0.58
+     }
+    ],
+    "reason": "Deterministic public table replacement for late-12-p02"
+   }
+  }
+ ]
+}

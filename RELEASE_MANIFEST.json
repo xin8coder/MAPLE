@@ -1,0 +1,2194 @@
+{
+  "schema_version": 1,
+  "source_revision": "anonymous-review",
+  "file_count": 437,
+  "files": [
+    {
+      "path": ".env.example",
+      "sha256": "67f7351b655209a49dc98dcf268084f0b28cdb77fc1859734f5decc4860c6242",
+      "bytes": 904
+    },
+    {
+      "path": ".github/workflows/source.yml",
+      "sha256": "5496aebab51a0161f47555fd69d68f9ea650035eee46c1d914430cfc3d1e0b9b",
+      "bytes": 309
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "ae0370c40f860461b90597919e4c1a14b95390afc8690e86a19a6e498345cd0a",
+      "bytes": 606
+    },
+    {
+      "path": ".liveopt-generated-release",
+      "sha256": "48bd0883e54351c83d6736946739c299296296ef457814655bacc7d93b07b108",
+      "bytes": 46
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "b322426ae4997e2766155681b8accb5e796f08b1775f1f93e2cce37464536b0d",
+      "bytes": 748
+    },
+    {
+      "path": "MANIFEST.in",
+      "sha256": "9c2932f897efc8f890a635c290690f71bfab05b2a90586dec20ebcaf176d74d5",
+      "bytes": 381
+    },
+    {
+      "path": "NLDO/LICENSE",
+      "sha256": "b322426ae4997e2766155681b8accb5e796f08b1775f1f93e2cce37464536b0d",
+      "bytes": 748
+    },
+    {
+      "path": "NLDO/README.md",
+      "sha256": "06390d5699f56ed349d232aba7d4dddffa8a01d36fb5615bac41e0cfef293f29",
+      "bytes": 5783
+    },
+    {
+      "path": "NLDO/baselines/external_agents.jsonl",
+      "sha256": "39e434c2a0544b341fbb22f04a82426e1511739f80570d1a377a09e1c3463466",
+      "bytes": 1096487
+    },
+    {
+      "path": "NLDO/examples/greedy_knapsack.py",
+      "sha256": "c9c77a79cb09056cbec065c55dff8dbee435579da5b8a6eb74ea3012e519be55",
+      "bytes": 1410
+    },
+    {
+      "path": "NLDO/examples/llm_agent.py",
+      "sha256": "d35eb91e29d9345b484fa7e5c7c581d50b3101ac825ccf0d84fa2d548be0c2a5",
+      "bytes": 1809
+    },
+    {
+      "path": "NLDO/nldo/__init__.py",
+      "sha256": "554e7aa046359103165c1299c70e4d84d6c2764b7e2bd2655044a32e4e41b6f2",
+      "bytes": 334
+    },
+    {
+      "path": "NLDO/nldo/__main__.py",
+      "sha256": "4c6fe04de9a86e885e5a3d35c0b76a27d42317c0b08f291e2f5d12ce0f99f731",
+      "bytes": 2598
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P001/episode.json",
+      "sha256": "89b58d526fb4d0ba839391dcc08903467b8985dba389a7d2f03381a1ce0db3fd",
+      "bytes": 17680
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P001/tables/constraints.csv",
+      "sha256": "4ec73ffdb9d3cbc691b58bdebb42064f9b95f4effd7bf68ae725551495f6aeee",
+      "bytes": 78
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P001/tables/items.csv",
+      "sha256": "d3812efbc7853b9fa272d16efa73d693d152520e427ffa796b5bed984eede937",
+      "bytes": 124
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P002/episode.json",
+      "sha256": "c9ac8a48a2c6f93926f3ff3eecc2ab53df49cbd6b65fd0b906d4db0e84ebfb4f",
+      "bytes": 18371
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P002/tables/constraints.csv",
+      "sha256": "aedefc14e5bafafe2a699a3afa1e12f95223b34bc39ae7410fa85c463f95767e",
+      "bytes": 51
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P002/tables/customers.csv",
+      "sha256": "4ea83dfd78975b90ce6bd4744f821e6705d3bcd8f11fd4ce5e3ff90a11de0e38",
+      "bytes": 445
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P002/tables/facilities.csv",
+      "sha256": "c2cc2047fc26cc994d981e58db3ed42e82da970032249311ad275f4154cca488",
+      "bytes": 67
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P003/episode.json",
+      "sha256": "6f6ffd2dbaae5ea1d66e1471a3400d541c4869cc9ed82434a3e32ebac4c04c2f",
+      "bytes": 14916
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P003/tables/constraints.csv",
+      "sha256": "9f78db8016db0e86bf046306e8cf7f1420942607806602192a12e024e4c6ae67",
+      "bytes": 22
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P003/tables/elements.csv",
+      "sha256": "e710c66cdca552d7ed1fd38de41cb72223d831444de0dd3be362015b1732d6f8",
+      "bytes": 100
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P003/tables/sets.csv",
+      "sha256": "7698a6e4b62d20eb0b037edf32cb12bde5a673dd1bef5ff41e9d55aba2ff26d4",
+      "bytes": 266
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P004/episode.json",
+      "sha256": "e5648a26e78f715583113a569a6613e0a30346449640d56a5aac32000ae8821a",
+      "bytes": 19026
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P004/tables/machines.csv",
+      "sha256": "f1c8dbccf2fc3e90d6e9c929a3d95ab0258895bdb6e9fb56a0db2ff515e57da3",
+      "bytes": 59
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P004/tables/operations.csv",
+      "sha256": "9fce093cb36618fe3eee86fa8d303a13708ea43e352c0dcd3e1689ac6257c70b",
+      "bytes": 295
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P004/tables/settings.csv",
+      "sha256": "2bcd89026dbfb12f840dd60775e8596775b37f522b260bfda4de7495ecc7e784",
+      "bytes": 34
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P005/episode.json",
+      "sha256": "a6180422b0997fec87307bb311159dac8d69e22fce096b3c44b44c62c06c2069",
+      "bytes": 18828
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P005/tables/machines.csv",
+      "sha256": "f1c8dbccf2fc3e90d6e9c929a3d95ab0258895bdb6e9fb56a0db2ff515e57da3",
+      "bytes": 59
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P005/tables/operations.csv",
+      "sha256": "dc8ea8a602e01bfa1f6099ce9e6a5bc9d973e61955daa30e671c240dece8f445",
+      "bytes": 296
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P005/tables/settings.csv",
+      "sha256": "2bcd89026dbfb12f840dd60775e8596775b37f522b260bfda4de7495ecc7e784",
+      "bytes": 34
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P006/episode.json",
+      "sha256": "316a35f9bf8f0cd8ac5666d755bf1cdc57c19ffe336782b9787143cd2f44d5eb",
+      "bytes": 18827
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P006/tables/machines.csv",
+      "sha256": "f1c8dbccf2fc3e90d6e9c929a3d95ab0258895bdb6e9fb56a0db2ff515e57da3",
+      "bytes": 59
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P006/tables/operations.csv",
+      "sha256": "18ef93a82c8551db66ec9b6cdbcd9553627f5bb55434ce01f287fad0ed2258db",
+      "bytes": 295
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P006/tables/settings.csv",
+      "sha256": "2bcd89026dbfb12f840dd60775e8596775b37f522b260bfda4de7495ecc7e784",
+      "bytes": 34
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P007/episode.json",
+      "sha256": "038ccd34b7c3e4ebfa05c32ace0d6451e5bf2026f8975d76c17564666f03db9d",
+      "bytes": 64068
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P007/tables/absences.csv",
+      "sha256": "a5ac25a28991de8a632f81f3b98ba5282df66bbaac6fd72edee458db0a466593",
+      "bytes": 10
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P007/tables/coverage.csv",
+      "sha256": "d0bce249ec7093370bb57e299ba6aea2889d0938ebbe3b8a30d4e1306e8c3710",
+      "bytes": 250
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P007/tables/days.csv",
+      "sha256": "e71e11fdee487acd086e66e3438eecb69cfad117edf2f992cbd5a0ed18840e73",
+      "bytes": 24
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P007/tables/nurse_limits.csv",
+      "sha256": "9513129d7caa1f2c0c8e585d0cd24fd1f339c4dac115069aa4e433be1b57405f",
+      "bytes": 22
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P007/tables/nurses.csv",
+      "sha256": "9b7bb1f3be7494eac95281dbfa0ed4937af752f5443ec864a14d02dfdbd91735",
+      "bytes": 495
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P007/tables/policy.csv",
+      "sha256": "edf7091e39bfc19c11a698738419f047309ff5d4ca29e9d6b63af3d18e12d778",
+      "bytes": 144
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P007/tables/preferences.csv",
+      "sha256": "52f21a8ce0a68962b4f3f0eba06d1b10decf44554b9ac92412b91fd6d78726ec",
+      "bytes": 21
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P007/tables/shifts.csv",
+      "sha256": "3c9f84f7bae557ced59ac83ecd34d8176e23a531fcb94d912a7df92a89886a9d",
+      "bytes": 21
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P008/episode.json",
+      "sha256": "af4737b144a3c601c1360b9ec0bd97dab2c6cdde2230a60ada90d2ad5f9a8ab4",
+      "bytes": 68603
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P008/tables/absences.csv",
+      "sha256": "a5ac25a28991de8a632f81f3b98ba5282df66bbaac6fd72edee458db0a466593",
+      "bytes": 10
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P008/tables/coverage.csv",
+      "sha256": "40af2da0a36e5f203c4f5269af01282d9e1d34e342314fa139f82a0e84c380b4",
+      "bytes": 250
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P008/tables/days.csv",
+      "sha256": "e71e11fdee487acd086e66e3438eecb69cfad117edf2f992cbd5a0ed18840e73",
+      "bytes": 24
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P008/tables/nurse_limits.csv",
+      "sha256": "9513129d7caa1f2c0c8e585d0cd24fd1f339c4dac115069aa4e433be1b57405f",
+      "bytes": 22
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P008/tables/nurses.csv",
+      "sha256": "e616a15984097388576b6acef237e84b050dc774080342c13c916bd170694f86",
+      "bytes": 555
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P008/tables/policy.csv",
+      "sha256": "edf7091e39bfc19c11a698738419f047309ff5d4ca29e9d6b63af3d18e12d778",
+      "bytes": 144
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P008/tables/preferences.csv",
+      "sha256": "52f21a8ce0a68962b4f3f0eba06d1b10decf44554b9ac92412b91fd6d78726ec",
+      "bytes": 21
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P008/tables/shifts.csv",
+      "sha256": "3c9f84f7bae557ced59ac83ecd34d8176e23a531fcb94d912a7df92a89886a9d",
+      "bytes": 21
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P009/episode.json",
+      "sha256": "b78ffbd2e4d6f17f9a50b29c796d0a6cd2d023155fe46d5d4e89cc4dae18c48d",
+      "bytes": 68075
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P009/tables/absences.csv",
+      "sha256": "a5ac25a28991de8a632f81f3b98ba5282df66bbaac6fd72edee458db0a466593",
+      "bytes": 10
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P009/tables/coverage.csv",
+      "sha256": "ec47485780cc6afe4fd2d2b1cec924acaeb83b52019ffa9b1b1e7578efcf7b3c",
+      "bytes": 257
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P009/tables/days.csv",
+      "sha256": "e71e11fdee487acd086e66e3438eecb69cfad117edf2f992cbd5a0ed18840e73",
+      "bytes": 24
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P009/tables/nurse_limits.csv",
+      "sha256": "9513129d7caa1f2c0c8e585d0cd24fd1f339c4dac115069aa4e433be1b57405f",
+      "bytes": 22
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P009/tables/nurses.csv",
+      "sha256": "e1b3c82822b2ebe0f74c747ab72856b7bc702646c1b499be14a3ade8c7051c5e",
+      "bytes": 619
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P009/tables/policy.csv",
+      "sha256": "edf7091e39bfc19c11a698738419f047309ff5d4ca29e9d6b63af3d18e12d778",
+      "bytes": 144
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P009/tables/preferences.csv",
+      "sha256": "52f21a8ce0a68962b4f3f0eba06d1b10decf44554b9ac92412b91fd6d78726ec",
+      "bytes": 21
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P009/tables/shifts.csv",
+      "sha256": "3c9f84f7bae557ced59ac83ecd34d8176e23a531fcb94d912a7df92a89886a9d",
+      "bytes": 21
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P010/episode.json",
+      "sha256": "d6fc4f64717994ed5eb381c2f85739c182e958437cc828f59eeba6ca1f10a197",
+      "bytes": 72413
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P010/tables/depot.csv",
+      "sha256": "860e30d6658f8566b848daabebeb3fe4f7b65aabba48808777ce477a1f5b84d1",
+      "bytes": 21
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P010/tables/orders.csv",
+      "sha256": "5bb1e5638b10f411cf20b44b9dc7efaa58c73d9cabd4d2295696b9bd8fbfaefe",
+      "bytes": 3197
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P010/tables/policy.csv",
+      "sha256": "692b3f8c4c2bb82fd7b6c09abb53efc92fc916c6225475d2a9ba049b0bc6c5f0",
+      "bytes": 22
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P010/tables/vehicles.csv",
+      "sha256": "c4c2123f5c6ebbd56695a72c4c1b449519ec4f28ffaa029eb83b1902d7afb30f",
+      "bytes": 125
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P011/episode.json",
+      "sha256": "8b6ec1c4c9f7eb061f1e5dbfdc4113f856b486697cdc178c877f5a551f7adc3c",
+      "bytes": 72968
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P011/tables/depot.csv",
+      "sha256": "860e30d6658f8566b848daabebeb3fe4f7b65aabba48808777ce477a1f5b84d1",
+      "bytes": 21
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P011/tables/orders.csv",
+      "sha256": "dcbcde95152abf868897adba452f3159b49490522c76053dd1d91297a30eaf5b",
+      "bytes": 3197
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P011/tables/policy.csv",
+      "sha256": "692b3f8c4c2bb82fd7b6c09abb53efc92fc916c6225475d2a9ba049b0bc6c5f0",
+      "bytes": 22
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P011/tables/vehicles.csv",
+      "sha256": "70a3aa4328f9550614260449866154805925764ef9496b7020fc442d69810458",
+      "bytes": 145
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P012/episode.json",
+      "sha256": "c854157ba5b6af9dee6cb702b5a1eeb4a8d05aa8a9504856298ed3dbedda6474",
+      "bytes": 72419
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P012/tables/depot.csv",
+      "sha256": "860e30d6658f8566b848daabebeb3fe4f7b65aabba48808777ce477a1f5b84d1",
+      "bytes": 21
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P012/tables/orders.csv",
+      "sha256": "1d785c30a9baf32ea0fa70c50a88fa5530f49b6d299cce8e38978b2075a96f6d",
+      "bytes": 3197
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P012/tables/policy.csv",
+      "sha256": "692b3f8c4c2bb82fd7b6c09abb53efc92fc916c6225475d2a9ba049b0bc6c5f0",
+      "bytes": 22
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P012/tables/vehicles.csv",
+      "sha256": "78259bfff8219f11c208d99a07ce3ce937639da21c74142d6aa0b8d41d701dfb",
+      "bytes": 125
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P013/episode.json",
+      "sha256": "543935a0a0869baef9184df1bfc32c52e8e2d7a30c069a975df32ab3dfa5ea7c",
+      "bytes": 82072
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P013/tables/global_params.csv",
+      "sha256": "4ac5f2be594bb42226331354a083fa027273ddaa995ca8df65a06f40792d9d0c",
+      "bytes": 38
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P013/tables/jobs.csv",
+      "sha256": "6ba5e3ad2ebcd962277338d7e8afb99e0a86b33dda6fe09f0b6620619e2c615b",
+      "bytes": 2966
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P013/tables/machines.csv",
+      "sha256": "7836ee26b4528f79ab811e15af0906fe760ad5a8653ea638b943ff9d861afbfb",
+      "bytes": 293
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P014/episode.json",
+      "sha256": "d5cb37efe3a60634612997f2cc29e7c625e9feb5d06f65356371bc67177f666d",
+      "bytes": 82061
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P014/tables/global_params.csv",
+      "sha256": "4ac5f2be594bb42226331354a083fa027273ddaa995ca8df65a06f40792d9d0c",
+      "bytes": 38
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P014/tables/jobs.csv",
+      "sha256": "fe2841fed823d7741c432c6a796b4b94864cec6ab3295589c541b47f17867886",
+      "bytes": 2960
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P014/tables/machines.csv",
+      "sha256": "ab053fb07685df96cbf4fb6699fc70c80822e8b09d315a1f5c67901c2f8d7dc7",
+      "bytes": 293
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P015/episode.json",
+      "sha256": "7afda86ce4f3a915fd16a91995a6652a6c468fd281db03ca754c81e86bd7086f",
+      "bytes": 82068
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P015/tables/global_params.csv",
+      "sha256": "4ac5f2be594bb42226331354a083fa027273ddaa995ca8df65a06f40792d9d0c",
+      "bytes": 38
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P015/tables/jobs.csv",
+      "sha256": "45708e8e119162ebf039d7ed4ee86f5a5726fd73359fd906a3864d94c6650038",
+      "bytes": 2964
+    },
+    {
+      "path": "NLDO/nldo/data/episodes/P015/tables/machines.csv",
+      "sha256": "3c6b8b5a291b34a518ba671b2ae69ebb963b971ef7016fe11f75fd566f6ca2ac",
+      "bytes": 293
+    },
+    {
+      "path": "NLDO/nldo/data/private/annotations.json",
+      "sha256": "e76e69b9859f9b5647095705e44cab330c8f4cefab32d7da5fd3b1b9d6291d44",
+      "bytes": 38540
+    },
+    {
+      "path": "NLDO/nldo/data/private/references.json.gz",
+      "sha256": "d948de7f14d502ea72ad20533c8ec9f854b3bbf6dde110610d4a57ad5806ec0c",
+      "bytes": 681945
+    },
+    {
+      "path": "NLDO/nldo/episodes.py",
+      "sha256": "0e15d15bcbd467d6213446f33519fd386834a9fa6766e9f427ed045d789f3b6a",
+      "bytes": 3920
+    },
+    {
+      "path": "NLDO/nldo/objectives.py",
+      "sha256": "06de80e3b9973e69e4006f2c593bb2210bbfc0d36c8bb89535e33d59bcdc9ba7",
+      "bytes": 15167
+    },
+    {
+      "path": "NLDO/nldo/pareto.py",
+      "sha256": "e4acc2214cc6a7b2b43de3fc236763f7085263012524621f2ef74e2ce379b9b5",
+      "bytes": 5978
+    },
+    {
+      "path": "NLDO/nldo/plans.py",
+      "sha256": "f7e893d971b6ba8bc88de69b2140fba50d81069e5c50ccf1bf485f9c2e372432",
+      "bytes": 23503
+    },
+    {
+      "path": "NLDO/nldo/runner.py",
+      "sha256": "26a76f5c7f129d9b5fdf59511f7dd7a6d796d3529b08c044b1e330079b07a0a9",
+      "bytes": 2786
+    },
+    {
+      "path": "NLDO/nldo/scoring.py",
+      "sha256": "47cb74ff69dd76a1b70c98887b42414589d352b34cab85ded54e7be2bb1a96fe",
+      "bytes": 7227
+    },
+    {
+      "path": "NLDO/pyproject.toml",
+      "sha256": "6417958fc8aefaddf2034052c0db385207beeb16473186a484cdb05d10bfc77d",
+      "bytes": 432
+    },
+    {
+      "path": "NLDO/tests/test_nldo.py",
+      "sha256": "3174184f29532eb34eeaf19af561b836d7cd5431203c8e41c4e384f02f92bbc1",
+      "bytes": 4479
+    },
+    {
+      "path": "README.md",
+      "sha256": "662026c8525c3214cf558ffe3d47cb8372a5b58e2297cbed191913a0cc23edd7",
+      "bytes": 3571
+    },
+    {
+      "path": "assets/maple_demo.mp4",
+      "sha256": "9985cca32e60c842387caba8d79bfc631e101560a9425dccf7d94c4ae7d2d1f8",
+      "bytes": 11675634
+    },
+    {
+      "path": "data/README.md",
+      "sha256": "652af2f56a088972f56403f12a7604993000646a428121d9c2365246ab0c8300",
+      "bytes": 1002
+    },
+    {
+      "path": "data/evo2_dynoptbench/compressed_plan/cloud_scheduling_mo_6episodes.jsonl",
+      "sha256": "895c71093e8b6df3aead62209b72893770ce7334bd77cefd663ed002cf031438",
+      "bytes": 630676
+    },
+    {
+      "path": "data/evo2_dynoptbench/compressed_plan/cobench_exact_small_6episodes.jsonl",
+      "sha256": "8342b6a3070a7224a3880a4a9dc7e1dee6264ade44bdbec0cf7436c1a115864d",
+      "bytes": 73376
+    },
+    {
+      "path": "data/evo2_dynoptbench/compressed_plan/fjsp_exact_small_6episodes.jsonl",
+      "sha256": "74dded5e833cdf6702bb9592ff4672ceb215509f243c994b954f590e67d9b2ea",
+      "bytes": 71532
+    },
+    {
+      "path": "data/evo2_dynoptbench/compressed_plan/green_vrp_mo_6episodes.jsonl",
+      "sha256": "ea6ac06d118dec26c4f2db34b85d0140fdbde9087e93ed3cd75f03c1054e4734",
+      "bytes": 491115
+    },
+    {
+      "path": "data/evo2_dynoptbench/compressed_plan/inrc_realistic_dynamic_6episodes.jsonl",
+      "sha256": "fd97827dd3bac4419a9171d2fd5f0100e0e4b6900910ab8b1d2d4d0b91707d45",
+      "bytes": 529572
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cloud_scheduling_mo/cloud_scheduling_mo_000/global_params.csv",
+      "sha256": "4ac5f2be594bb42226331354a083fa027273ddaa995ca8df65a06f40792d9d0c",
+      "bytes": 38
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cloud_scheduling_mo/cloud_scheduling_mo_000/jobs.csv",
+      "sha256": "6ba5e3ad2ebcd962277338d7e8afb99e0a86b33dda6fe09f0b6620619e2c615b",
+      "bytes": 2966
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cloud_scheduling_mo/cloud_scheduling_mo_000/machines.csv",
+      "sha256": "7836ee26b4528f79ab811e15af0906fe760ad5a8653ea638b943ff9d861afbfb",
+      "bytes": 293
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cloud_scheduling_mo/cloud_scheduling_mo_001/global_params.csv",
+      "sha256": "4ac5f2be594bb42226331354a083fa027273ddaa995ca8df65a06f40792d9d0c",
+      "bytes": 38
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cloud_scheduling_mo/cloud_scheduling_mo_001/jobs.csv",
+      "sha256": "fe2841fed823d7741c432c6a796b4b94864cec6ab3295589c541b47f17867886",
+      "bytes": 2960
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cloud_scheduling_mo/cloud_scheduling_mo_001/machines.csv",
+      "sha256": "ab053fb07685df96cbf4fb6699fc70c80822e8b09d315a1f5c67901c2f8d7dc7",
+      "bytes": 293
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cloud_scheduling_mo/cloud_scheduling_mo_002/global_params.csv",
+      "sha256": "4ac5f2be594bb42226331354a083fa027273ddaa995ca8df65a06f40792d9d0c",
+      "bytes": 38
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cloud_scheduling_mo/cloud_scheduling_mo_002/jobs.csv",
+      "sha256": "45708e8e119162ebf039d7ed4ee86f5a5726fd73359fd906a3864d94c6650038",
+      "bytes": 2964
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cloud_scheduling_mo/cloud_scheduling_mo_002/machines.csv",
+      "sha256": "3c6b8b5a291b34a518ba671b2ae69ebb963b971ef7016fe11f75fd566f6ca2ac",
+      "bytes": 293
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cloud_scheduling_mo/cloud_scheduling_mo_003/global_params.csv",
+      "sha256": "4ac5f2be594bb42226331354a083fa027273ddaa995ca8df65a06f40792d9d0c",
+      "bytes": 38
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cloud_scheduling_mo/cloud_scheduling_mo_003/jobs.csv",
+      "sha256": "227d9b591a3a0d7c4a5374af596dc79385ada2b504c99bd9cc1cd225528c0646",
+      "bytes": 2965
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cloud_scheduling_mo/cloud_scheduling_mo_003/machines.csv",
+      "sha256": "3426bedf086ad48b43a023ef642731a0b2f5e4d8e255c902ed1f5917fca81021",
+      "bytes": 293
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cloud_scheduling_mo/cloud_scheduling_mo_004/global_params.csv",
+      "sha256": "4ac5f2be594bb42226331354a083fa027273ddaa995ca8df65a06f40792d9d0c",
+      "bytes": 38
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cloud_scheduling_mo/cloud_scheduling_mo_004/jobs.csv",
+      "sha256": "0332c581fff00fa7c4b55bc44da579ed5ed106362065968224208ae17f5a98e5",
+      "bytes": 2961
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cloud_scheduling_mo/cloud_scheduling_mo_004/machines.csv",
+      "sha256": "7836ee26b4528f79ab811e15af0906fe760ad5a8653ea638b943ff9d861afbfb",
+      "bytes": 293
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cloud_scheduling_mo/cloud_scheduling_mo_005/global_params.csv",
+      "sha256": "4ac5f2be594bb42226331354a083fa027273ddaa995ca8df65a06f40792d9d0c",
+      "bytes": 38
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cloud_scheduling_mo/cloud_scheduling_mo_005/jobs.csv",
+      "sha256": "898fa96d6ca68c3ba5c43e7474750211fb72fbc65f87cde3261d5132ec4e75a7",
+      "bytes": 2967
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cloud_scheduling_mo/cloud_scheduling_mo_005/machines.csv",
+      "sha256": "ab053fb07685df96cbf4fb6699fc70c80822e8b09d315a1f5c67901c2f8d7dc7",
+      "bytes": 293
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cloud_scheduling_mo_6episodes_csv.jsonl",
+      "sha256": "66ca6ab8e8006bb6e2c6b7f20ee7e2bad6d081d6356385c6e0d5630b066d358c",
+      "bytes": 879118
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_facility_location_000/constraints.csv",
+      "sha256": "aedefc14e5bafafe2a699a3afa1e12f95223b34bc39ae7410fa85c463f95767e",
+      "bytes": 51
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_facility_location_000/customers.csv",
+      "sha256": "4ea83dfd78975b90ce6bd4744f821e6705d3bcd8f11fd4ce5e3ff90a11de0e38",
+      "bytes": 445
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_facility_location_000/facilities.csv",
+      "sha256": "c2cc2047fc26cc994d981e58db3ed42e82da970032249311ad275f4154cca488",
+      "bytes": 67
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_facility_location_001/constraints.csv",
+      "sha256": "aedefc14e5bafafe2a699a3afa1e12f95223b34bc39ae7410fa85c463f95767e",
+      "bytes": 51
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_facility_location_001/customers.csv",
+      "sha256": "7a79ad8e14cb61b920100efe7213d7427dc86f9cd8e06bf15c2b657fb68aa4e3",
+      "bytes": 445
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_facility_location_001/facilities.csv",
+      "sha256": "d899cb8136ab467df71878d4c67d85640b1bc6c44ed7334ebdbe3c53f41216c4",
+      "bytes": 67
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_facility_location_002/constraints.csv",
+      "sha256": "aedefc14e5bafafe2a699a3afa1e12f95223b34bc39ae7410fa85c463f95767e",
+      "bytes": 51
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_facility_location_002/customers.csv",
+      "sha256": "a187ef425dac86c9ba11565a0de8fc6a2bf5dd045c26c6c8791443cca25ccdb8",
+      "bytes": 445
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_facility_location_002/facilities.csv",
+      "sha256": "6246cd1ffc7eb42df19f3955f784c4ed8dc2a17a786b37230ad940439f7d6884",
+      "bytes": 67
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_knapsack_000/constraints.csv",
+      "sha256": "4ec73ffdb9d3cbc691b58bdebb42064f9b95f4effd7bf68ae725551495f6aeee",
+      "bytes": 78
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_knapsack_000/items.csv",
+      "sha256": "d3812efbc7853b9fa272d16efa73d693d152520e427ffa796b5bed984eede937",
+      "bytes": 124
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_knapsack_001/constraints.csv",
+      "sha256": "619f0e86193b009a6514b3115e70358efadcb4e83861ea5a3426a92f0b5006bb",
+      "bytes": 78
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_knapsack_001/items.csv",
+      "sha256": "ee8d830845e3c95b5eb3a20ba33aadffe63f45a6846939c5fb21bdef24cdfd0d",
+      "bytes": 124
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_knapsack_002/constraints.csv",
+      "sha256": "5cc2091acc55d657dea4813d6dadb36637c3639f263472330bc3822dedc0dae8",
+      "bytes": 78
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_knapsack_002/items.csv",
+      "sha256": "36dd8d6cea8e9c949d8d2efef3558811813d2dd9cb3981b9aaf7a9aa6e82b2a3",
+      "bytes": 124
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_set_cover_000/constraints.csv",
+      "sha256": "9f78db8016db0e86bf046306e8cf7f1420942607806602192a12e024e4c6ae67",
+      "bytes": 22
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_set_cover_000/elements.csv",
+      "sha256": "e710c66cdca552d7ed1fd38de41cb72223d831444de0dd3be362015b1732d6f8",
+      "bytes": 100
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_set_cover_000/sets.csv",
+      "sha256": "7698a6e4b62d20eb0b037edf32cb12bde5a673dd1bef5ff41e9d55aba2ff26d4",
+      "bytes": 266
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_set_cover_001/constraints.csv",
+      "sha256": "9f78db8016db0e86bf046306e8cf7f1420942607806602192a12e024e4c6ae67",
+      "bytes": 22
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_set_cover_001/elements.csv",
+      "sha256": "e710c66cdca552d7ed1fd38de41cb72223d831444de0dd3be362015b1732d6f8",
+      "bytes": 100
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_set_cover_001/sets.csv",
+      "sha256": "c73f2269389e30ec25075e809e6921da076aa9f45413b062b978fa09c4cb46ab",
+      "bytes": 247
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_set_cover_002/constraints.csv",
+      "sha256": "9f78db8016db0e86bf046306e8cf7f1420942607806602192a12e024e4c6ae67",
+      "bytes": 22
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_set_cover_002/elements.csv",
+      "sha256": "e710c66cdca552d7ed1fd38de41cb72223d831444de0dd3be362015b1732d6f8",
+      "bytes": 100
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small/cobench_exact_small_set_cover_002/sets.csv",
+      "sha256": "5453022810b3721113c0583cae2efb6c5ec3e191719cd9849aaf22ffa4653644",
+      "bytes": 246
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/cobench_exact_small_6episodes_csv.jsonl",
+      "sha256": "5ba9b02bce9c002d0efe37c9e678f799f9a694001397383a527240248cd93994",
+      "bytes": 269401
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/fjsp_exact_small/fjsp_exact_small_000/machines.csv",
+      "sha256": "f1c8dbccf2fc3e90d6e9c929a3d95ab0258895bdb6e9fb56a0db2ff515e57da3",
+      "bytes": 59
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/fjsp_exact_small/fjsp_exact_small_000/operations.csv",
+      "sha256": "9fce093cb36618fe3eee86fa8d303a13708ea43e352c0dcd3e1689ac6257c70b",
+      "bytes": 295
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/fjsp_exact_small/fjsp_exact_small_000/settings.csv",
+      "sha256": "2bcd89026dbfb12f840dd60775e8596775b37f522b260bfda4de7495ecc7e784",
+      "bytes": 34
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/fjsp_exact_small/fjsp_exact_small_001/machines.csv",
+      "sha256": "f1c8dbccf2fc3e90d6e9c929a3d95ab0258895bdb6e9fb56a0db2ff515e57da3",
+      "bytes": 59
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/fjsp_exact_small/fjsp_exact_small_001/operations.csv",
+      "sha256": "dc8ea8a602e01bfa1f6099ce9e6a5bc9d973e61955daa30e671c240dece8f445",
+      "bytes": 296
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/fjsp_exact_small/fjsp_exact_small_001/settings.csv",
+      "sha256": "2bcd89026dbfb12f840dd60775e8596775b37f522b260bfda4de7495ecc7e784",
+      "bytes": 34
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/fjsp_exact_small/fjsp_exact_small_002/machines.csv",
+      "sha256": "f1c8dbccf2fc3e90d6e9c929a3d95ab0258895bdb6e9fb56a0db2ff515e57da3",
+      "bytes": 59
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/fjsp_exact_small/fjsp_exact_small_002/operations.csv",
+      "sha256": "18ef93a82c8551db66ec9b6cdbcd9553627f5bb55434ce01f287fad0ed2258db",
+      "bytes": 295
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/fjsp_exact_small/fjsp_exact_small_002/settings.csv",
+      "sha256": "2bcd89026dbfb12f840dd60775e8596775b37f522b260bfda4de7495ecc7e784",
+      "bytes": 34
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/fjsp_exact_small/fjsp_exact_small_003/machines.csv",
+      "sha256": "f1c8dbccf2fc3e90d6e9c929a3d95ab0258895bdb6e9fb56a0db2ff515e57da3",
+      "bytes": 59
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/fjsp_exact_small/fjsp_exact_small_003/operations.csv",
+      "sha256": "212aa33f006c628226dc4398f70cc900e03f1a7677acf542842c12dcee7ec13f",
+      "bytes": 295
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/fjsp_exact_small/fjsp_exact_small_003/settings.csv",
+      "sha256": "2bcd89026dbfb12f840dd60775e8596775b37f522b260bfda4de7495ecc7e784",
+      "bytes": 34
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/fjsp_exact_small/fjsp_exact_small_004/machines.csv",
+      "sha256": "f1c8dbccf2fc3e90d6e9c929a3d95ab0258895bdb6e9fb56a0db2ff515e57da3",
+      "bytes": 59
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/fjsp_exact_small/fjsp_exact_small_004/operations.csv",
+      "sha256": "d69d40b3336955ba5d0f392d07753b10bf9f852781b05be2fd1b63fa6d7c31bb",
+      "bytes": 295
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/fjsp_exact_small/fjsp_exact_small_004/settings.csv",
+      "sha256": "2bcd89026dbfb12f840dd60775e8596775b37f522b260bfda4de7495ecc7e784",
+      "bytes": 34
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/fjsp_exact_small/fjsp_exact_small_005/machines.csv",
+      "sha256": "f1c8dbccf2fc3e90d6e9c929a3d95ab0258895bdb6e9fb56a0db2ff515e57da3",
+      "bytes": 59
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/fjsp_exact_small/fjsp_exact_small_005/operations.csv",
+      "sha256": "7fb67b6fc00ed3aa65b130a1f1a906b176d38a44600ce01cfd722113b3b1461b",
+      "bytes": 296
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/fjsp_exact_small/fjsp_exact_small_005/settings.csv",
+      "sha256": "2bcd89026dbfb12f840dd60775e8596775b37f522b260bfda4de7495ecc7e784",
+      "bytes": 34
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/fjsp_exact_small_6episodes_csv.jsonl",
+      "sha256": "031e2d186aa8a7453b3328ef8a1f70925d2c5fd8ce57c3b989701401e75b4505",
+      "bytes": 216728
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_000/depot.csv",
+      "sha256": "860e30d6658f8566b848daabebeb3fe4f7b65aabba48808777ce477a1f5b84d1",
+      "bytes": 21
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_000/orders.csv",
+      "sha256": "5bb1e5638b10f411cf20b44b9dc7efaa58c73d9cabd4d2295696b9bd8fbfaefe",
+      "bytes": 3197
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_000/policy.csv",
+      "sha256": "692b3f8c4c2bb82fd7b6c09abb53efc92fc916c6225475d2a9ba049b0bc6c5f0",
+      "bytes": 22
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_000/vehicles.csv",
+      "sha256": "c4c2123f5c6ebbd56695a72c4c1b449519ec4f28ffaa029eb83b1902d7afb30f",
+      "bytes": 125
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_001/depot.csv",
+      "sha256": "860e30d6658f8566b848daabebeb3fe4f7b65aabba48808777ce477a1f5b84d1",
+      "bytes": 21
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_001/orders.csv",
+      "sha256": "dcbcde95152abf868897adba452f3159b49490522c76053dd1d91297a30eaf5b",
+      "bytes": 3197
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_001/policy.csv",
+      "sha256": "692b3f8c4c2bb82fd7b6c09abb53efc92fc916c6225475d2a9ba049b0bc6c5f0",
+      "bytes": 22
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_001/vehicles.csv",
+      "sha256": "70a3aa4328f9550614260449866154805925764ef9496b7020fc442d69810458",
+      "bytes": 145
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_002/depot.csv",
+      "sha256": "860e30d6658f8566b848daabebeb3fe4f7b65aabba48808777ce477a1f5b84d1",
+      "bytes": 21
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_002/orders.csv",
+      "sha256": "1d785c30a9baf32ea0fa70c50a88fa5530f49b6d299cce8e38978b2075a96f6d",
+      "bytes": 3197
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_002/policy.csv",
+      "sha256": "692b3f8c4c2bb82fd7b6c09abb53efc92fc916c6225475d2a9ba049b0bc6c5f0",
+      "bytes": 22
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_002/vehicles.csv",
+      "sha256": "78259bfff8219f11c208d99a07ce3ce937639da21c74142d6aa0b8d41d701dfb",
+      "bytes": 125
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_003/depot.csv",
+      "sha256": "860e30d6658f8566b848daabebeb3fe4f7b65aabba48808777ce477a1f5b84d1",
+      "bytes": 21
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_003/orders.csv",
+      "sha256": "6213d9281936e12d2aa730420d3fe3fa02fff8871b6e7aec5923b22e75e0998c",
+      "bytes": 3200
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_003/policy.csv",
+      "sha256": "692b3f8c4c2bb82fd7b6c09abb53efc92fc916c6225475d2a9ba049b0bc6c5f0",
+      "bytes": 22
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_003/vehicles.csv",
+      "sha256": "f9cb0bd5c634dd88e9c1a729ac2ddcc4b83a48d76cc480e574aa2f1af352ecd9",
+      "bytes": 144
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_004/depot.csv",
+      "sha256": "860e30d6658f8566b848daabebeb3fe4f7b65aabba48808777ce477a1f5b84d1",
+      "bytes": 21
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_004/orders.csv",
+      "sha256": "96801fd0ecf62dfbd16f0737d7b61380a3f879a3b37cf74ac912dbeca02dfdf4",
+      "bytes": 3199
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_004/policy.csv",
+      "sha256": "692b3f8c4c2bb82fd7b6c09abb53efc92fc916c6225475d2a9ba049b0bc6c5f0",
+      "bytes": 22
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_004/vehicles.csv",
+      "sha256": "cae8ab0013b8719350dffacfe324faa4e7e0a88b943bd84af3932f200dd79805",
+      "bytes": 125
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_005/depot.csv",
+      "sha256": "860e30d6658f8566b848daabebeb3fe4f7b65aabba48808777ce477a1f5b84d1",
+      "bytes": 21
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_005/orders.csv",
+      "sha256": "7bd2c6e79c8abd925868450a161f60ff3a749da0d82b9ddb4e1bb28efbd1b7f0",
+      "bytes": 3198
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_005/policy.csv",
+      "sha256": "692b3f8c4c2bb82fd7b6c09abb53efc92fc916c6225475d2a9ba049b0bc6c5f0",
+      "bytes": 22
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo/green_vrp_mo_005/vehicles.csv",
+      "sha256": "99f55dcda9041aeeaa8cd68735ef151de59210424835822c3b6290a51b38c6eb",
+      "bytes": 145
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/green_vrp_mo_6episodes_csv.jsonl",
+      "sha256": "96a66348bdfc87da86b2ee3f65d4f489cb56e27b5f0d3ce7001332307eb1bd58",
+      "bytes": 739235
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_000/absences.csv",
+      "sha256": "a5ac25a28991de8a632f81f3b98ba5282df66bbaac6fd72edee458db0a466593",
+      "bytes": 10
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_000/coverage.csv",
+      "sha256": "d0bce249ec7093370bb57e299ba6aea2889d0938ebbe3b8a30d4e1306e8c3710",
+      "bytes": 250
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_000/days.csv",
+      "sha256": "e71e11fdee487acd086e66e3438eecb69cfad117edf2f992cbd5a0ed18840e73",
+      "bytes": 24
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_000/nurse_limits.csv",
+      "sha256": "9513129d7caa1f2c0c8e585d0cd24fd1f339c4dac115069aa4e433be1b57405f",
+      "bytes": 22
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_000/nurses.csv",
+      "sha256": "9b7bb1f3be7494eac95281dbfa0ed4937af752f5443ec864a14d02dfdbd91735",
+      "bytes": 495
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_000/policy.csv",
+      "sha256": "edf7091e39bfc19c11a698738419f047309ff5d4ca29e9d6b63af3d18e12d778",
+      "bytes": 144
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_000/preferences.csv",
+      "sha256": "52f21a8ce0a68962b4f3f0eba06d1b10decf44554b9ac92412b91fd6d78726ec",
+      "bytes": 21
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_000/shifts.csv",
+      "sha256": "3c9f84f7bae557ced59ac83ecd34d8176e23a531fcb94d912a7df92a89886a9d",
+      "bytes": 21
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_001/absences.csv",
+      "sha256": "a5ac25a28991de8a632f81f3b98ba5282df66bbaac6fd72edee458db0a466593",
+      "bytes": 10
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_001/coverage.csv",
+      "sha256": "40af2da0a36e5f203c4f5269af01282d9e1d34e342314fa139f82a0e84c380b4",
+      "bytes": 250
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_001/days.csv",
+      "sha256": "e71e11fdee487acd086e66e3438eecb69cfad117edf2f992cbd5a0ed18840e73",
+      "bytes": 24
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_001/nurse_limits.csv",
+      "sha256": "9513129d7caa1f2c0c8e585d0cd24fd1f339c4dac115069aa4e433be1b57405f",
+      "bytes": 22
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_001/nurses.csv",
+      "sha256": "e616a15984097388576b6acef237e84b050dc774080342c13c916bd170694f86",
+      "bytes": 555
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_001/policy.csv",
+      "sha256": "edf7091e39bfc19c11a698738419f047309ff5d4ca29e9d6b63af3d18e12d778",
+      "bytes": 144
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_001/preferences.csv",
+      "sha256": "52f21a8ce0a68962b4f3f0eba06d1b10decf44554b9ac92412b91fd6d78726ec",
+      "bytes": 21
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_001/shifts.csv",
+      "sha256": "3c9f84f7bae557ced59ac83ecd34d8176e23a531fcb94d912a7df92a89886a9d",
+      "bytes": 21
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_002/absences.csv",
+      "sha256": "a5ac25a28991de8a632f81f3b98ba5282df66bbaac6fd72edee458db0a466593",
+      "bytes": 10
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_002/coverage.csv",
+      "sha256": "ec47485780cc6afe4fd2d2b1cec924acaeb83b52019ffa9b1b1e7578efcf7b3c",
+      "bytes": 257
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_002/days.csv",
+      "sha256": "e71e11fdee487acd086e66e3438eecb69cfad117edf2f992cbd5a0ed18840e73",
+      "bytes": 24
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_002/nurse_limits.csv",
+      "sha256": "9513129d7caa1f2c0c8e585d0cd24fd1f339c4dac115069aa4e433be1b57405f",
+      "bytes": 22
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_002/nurses.csv",
+      "sha256": "e1b3c82822b2ebe0f74c747ab72856b7bc702646c1b499be14a3ade8c7051c5e",
+      "bytes": 619
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_002/policy.csv",
+      "sha256": "edf7091e39bfc19c11a698738419f047309ff5d4ca29e9d6b63af3d18e12d778",
+      "bytes": 144
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_002/preferences.csv",
+      "sha256": "52f21a8ce0a68962b4f3f0eba06d1b10decf44554b9ac92412b91fd6d78726ec",
+      "bytes": 21
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_002/shifts.csv",
+      "sha256": "3c9f84f7bae557ced59ac83ecd34d8176e23a531fcb94d912a7df92a89886a9d",
+      "bytes": 21
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_003/absences.csv",
+      "sha256": "a5ac25a28991de8a632f81f3b98ba5282df66bbaac6fd72edee458db0a466593",
+      "bytes": 10
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_003/coverage.csv",
+      "sha256": "9e4a91a9bffb3e75db5bf7ad157aec37d84ef9753c92f60c16851c75ba0d4536",
+      "bytes": 250
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_003/days.csv",
+      "sha256": "e71e11fdee487acd086e66e3438eecb69cfad117edf2f992cbd5a0ed18840e73",
+      "bytes": 24
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_003/nurse_limits.csv",
+      "sha256": "9513129d7caa1f2c0c8e585d0cd24fd1f339c4dac115069aa4e433be1b57405f",
+      "bytes": 22
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_003/nurses.csv",
+      "sha256": "177efa9884729d7e14d22d7a23afe8ad23a5cc1e8dd346343a2a078e72965b24",
+      "bytes": 683
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_003/policy.csv",
+      "sha256": "edf7091e39bfc19c11a698738419f047309ff5d4ca29e9d6b63af3d18e12d778",
+      "bytes": 144
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_003/preferences.csv",
+      "sha256": "52f21a8ce0a68962b4f3f0eba06d1b10decf44554b9ac92412b91fd6d78726ec",
+      "bytes": 21
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_003/shifts.csv",
+      "sha256": "3c9f84f7bae557ced59ac83ecd34d8176e23a531fcb94d912a7df92a89886a9d",
+      "bytes": 21
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_004/absences.csv",
+      "sha256": "a5ac25a28991de8a632f81f3b98ba5282df66bbaac6fd72edee458db0a466593",
+      "bytes": 10
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_004/coverage.csv",
+      "sha256": "ba2583dd4c6b542e6fdf99dc1ad813af5419bb8e70716aae694980ab7fa6f303",
+      "bytes": 250
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_004/days.csv",
+      "sha256": "e71e11fdee487acd086e66e3438eecb69cfad117edf2f992cbd5a0ed18840e73",
+      "bytes": 24
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_004/nurse_limits.csv",
+      "sha256": "9513129d7caa1f2c0c8e585d0cd24fd1f339c4dac115069aa4e433be1b57405f",
+      "bytes": 22
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_004/nurses.csv",
+      "sha256": "9d8de4194d70f6d4b06ac037a69162c48f9decac4663973f96532ec5c3298c3d",
+      "bytes": 747
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_004/policy.csv",
+      "sha256": "edf7091e39bfc19c11a698738419f047309ff5d4ca29e9d6b63af3d18e12d778",
+      "bytes": 144
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_004/preferences.csv",
+      "sha256": "52f21a8ce0a68962b4f3f0eba06d1b10decf44554b9ac92412b91fd6d78726ec",
+      "bytes": 21
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_004/shifts.csv",
+      "sha256": "3c9f84f7bae557ced59ac83ecd34d8176e23a531fcb94d912a7df92a89886a9d",
+      "bytes": 21
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_005/absences.csv",
+      "sha256": "a5ac25a28991de8a632f81f3b98ba5282df66bbaac6fd72edee458db0a466593",
+      "bytes": 10
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_005/coverage.csv",
+      "sha256": "0247b332b98b988e9f52d042346fbcf4fd87233d7149745a79917e0991d27642",
+      "bytes": 257
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_005/days.csv",
+      "sha256": "e71e11fdee487acd086e66e3438eecb69cfad117edf2f992cbd5a0ed18840e73",
+      "bytes": 24
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_005/nurse_limits.csv",
+      "sha256": "9513129d7caa1f2c0c8e585d0cd24fd1f339c4dac115069aa4e433be1b57405f",
+      "bytes": 22
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_005/nurses.csv",
+      "sha256": "4b8c0000da80e5ad8bd89b1345a3a05e7e53fdfab5b3c16339c214fc4383884d",
+      "bytes": 811
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_005/policy.csv",
+      "sha256": "edf7091e39bfc19c11a698738419f047309ff5d4ca29e9d6b63af3d18e12d778",
+      "bytes": 144
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_005/preferences.csv",
+      "sha256": "52f21a8ce0a68962b4f3f0eba06d1b10decf44554b9ac92412b91fd6d78726ec",
+      "bytes": 21
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic/inrc_realistic_dynamic_005/shifts.csv",
+      "sha256": "3c9f84f7bae557ced59ac83ecd34d8176e23a531fcb94d912a7df92a89886a9d",
+      "bytes": 21
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/inrc_realistic_dynamic_6episodes_csv.jsonl",
+      "sha256": "56f15ce97d513e4a8d0c212d847a33006878a1ea9927e37da3e847997eafb345",
+      "bytes": 918189
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/nldo_15episodes_10updates_csv.jsonl",
+      "sha256": "7451fb5408886546895003247acb18de874a6a76177e03189b17587e7d99b569",
+      "bytes": 997336
+    },
+    {
+      "path": "data/evo2_dynoptbench/public_csv/nldo_15episodes_12updates_csv.jsonl",
+      "sha256": "15717873e60fe4a05ca8305829dbf2bbe5f3b14ca075b1c128e87a455362e303",
+      "bytes": 1620309
+    },
+    {
+      "path": "data/static_calibration/liveopt_unknown_generalization_5.jsonl",
+      "sha256": "3c5bb6f02aae2a6f5a19c2fb3031f3ca439f9582804a6c2a6676fc6f0ad15c33",
+      "bytes": 3231
+    },
+    {
+      "path": "data/static_calibration/nl4opt_test_public_sample.jsonl",
+      "sha256": "6fd5abd8a84a71fd2e1fef2a2bd2b0ec71c3017df749f45b646ac406b75138fc",
+      "bytes": 145806
+    },
+    {
+      "path": "data/static_calibration/nlp4lp_authorized_hard_solution.jsonl",
+      "sha256": "53bcf2a10d75cd07dafc49329b2ec320c8e347c85f08017a122de691715c483c",
+      "bytes": 609223
+    },
+    {
+      "path": "data/static_calibration/nlp4lp_authorized_light_30.jsonl",
+      "sha256": "e26e4f3b594618361cf85caacab928690121ecb72e0c29ca6677b86b903f629a",
+      "bytes": 284780
+    },
+    {
+      "path": "data/static_calibration/nlp4lp_authorized_train.jsonl",
+      "sha256": "84dbed2b8f27c10f94718c93bdc9608d606dffc56139021a859ee1e45bc0619f",
+      "bytes": 3221681
+    },
+    {
+      "path": "demo/Dockerfile",
+      "sha256": "79a4e8c15ea38f54e14807694747a05d885cc90523afd8fdeacd9bdd15e8e30b",
+      "bytes": 487
+    },
+    {
+      "path": "demo/__init__.py",
+      "sha256": "56fa30c249bc25a2fc3a6327b79fbb490702aa78b4b58f56bbdeca72367d513d",
+      "bytes": 459
+    },
+    {
+      "path": "demo/chat.py",
+      "sha256": "cdfe3ef2e48fe7e127afbe160b8db171194b8d2530eb50a18b4993ec0c68bb8c",
+      "bytes": 29031
+    },
+    {
+      "path": "demo/episode_upload.py",
+      "sha256": "47fa5885aa287bae874bd607dc042f8bda03fb7e4685bb395c7d41b865fddf07",
+      "bytes": 7622
+    },
+    {
+      "path": "demo/fake_client.py",
+      "sha256": "b65bcb4c985e1b69801c24c99f649e30a4c3e70030b7773d646e402887c1866d",
+      "bytes": 8630
+    },
+    {
+      "path": "demo/ingest.py",
+      "sha256": "a18d36e8f2921cd5ac739cfe1bd3c37258a25631ce907ca808094f5f4ae2c8d0",
+      "bytes": 17910
+    },
+    {
+      "path": "demo/server.py",
+      "sha256": "8814e6836a8badcb2350c7e1345e2bec55dd25f8e2765c55c434ba025aba5425",
+      "bytes": 8079
+    },
+    {
+      "path": "demo/session.py",
+      "sha256": "199b392fb9348c635f1cf1bac371dc002584875b4e48f8864c0412507e3ef828",
+      "bytes": 14125
+    },
+    {
+      "path": "demo/static/app.js",
+      "sha256": "4da986db98f337c4f2aeda387f202fc0a0e8081bd53e95a04c056b5384b61b3f",
+      "bytes": 26152
+    },
+    {
+      "path": "demo/static/index.html",
+      "sha256": "9be36833aa746fafcf66e489070b6ddb8c904c83edb007cdc04a752a5c5e1c5d",
+      "bytes": 5057
+    },
+    {
+      "path": "demo/static/style.css",
+      "sha256": "464ea54e15718d3f53e90f506fda013b5775efd16e3054e6ed04b06d30160727",
+      "bytes": 11110
+    },
+    {
+      "path": "demo/viz.py",
+      "sha256": "2e3380e9cca8a93d4c3b96f1d44cb941e7e25d11e6a798d3d020073370459f3d",
+      "bytes": 5647
+    },
+    {
+      "path": "evo2/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "evo2/agents/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "evo2/agents/code_slots.py",
+      "sha256": "368921a2d1932db5555372f70a4384ea985da8eaeda8e4ee4e12740b8d9af5c2",
+      "bytes": 3910
+    },
+    {
+      "path": "evo2/agents/deepseek_client.py",
+      "sha256": "38d0c0b07bbd67b38a50ebd5a94abacbb405336e08f7973d3e1d6ce75eacaa1f",
+      "bytes": 21499
+    },
+    {
+      "path": "evo2/agents/generic_workbench_impl.py",
+      "sha256": "81d31ccaf246b4c6742c5c28830d15c448bf568777a80b1cf8332c5319c12bac",
+      "bytes": 30113
+    },
+    {
+      "path": "evo2/agents/kimi_client.py",
+      "sha256": "28df395b67d9d014f1363574bff2ffa5ff21fb4fa98a8cdd16e4422058639086",
+      "bytes": 46030
+    },
+    {
+      "path": "evo2/agents/liveopt_dynamic_impl.py",
+      "sha256": "0ad7d8a163ed8789604df32a7daa27d0a521014e9d8cbefeba85d5bf373945c1",
+      "bytes": 115071
+    },
+    {
+      "path": "evo2/agents/liveopt_dynamic_runner.py",
+      "sha256": "71cbee9e15de6fc404f589e704cea8ba1d508346d91cf03620b74c338d1b9979",
+      "bytes": 684
+    },
+    {
+      "path": "evo2/agents/liveopt_state_binding.py",
+      "sha256": "16b9c628708d6a9bd2cdd5252ea8a5c2ff976a19493e154c3ecf9439a1cddfd5",
+      "bytes": 13734
+    },
+    {
+      "path": "evo2/agents/liveopt_workbench_generator.py",
+      "sha256": "cd1c9fc01bb96abd294bc83fb286938267d5da13dbfef9cbe8859e71441dc9f7",
+      "bytes": 516
+    },
+    {
+      "path": "evo2/agents/liveopt_workbench_impl.py",
+      "sha256": "7deb3d8d69dbc49b49e48b0ceeb0b4f5370ef256914d2305c6c07bc77f7589c5",
+      "bytes": 40564
+    },
+    {
+      "path": "evo2/agents/liveopt_workbench_protocol.py",
+      "sha256": "ff208f07b8c4c2d7158f3eabb9c8bd3f98276f871540da56e5ce680250c41e8f",
+      "bytes": 27135
+    },
+    {
+      "path": "evo2/agents/llm_client.py",
+      "sha256": "ecdc9b309416d4172472515f1b5ca07dbdd4bdb47ad8005597955fec7034db1f",
+      "bytes": 4237
+    },
+    {
+      "path": "evo2/agents/react_optimai_planner.py",
+      "sha256": "3ae0a4b436ce2fa3e5a4ef1608f2bc542e473fb1345d6dd634f2ffa4a0115dd0",
+      "bytes": 36057
+    },
+    {
+      "path": "evo2/agents/semantic_restart_gate.py",
+      "sha256": "ec24038e91ed84be46bc4f8c92a809d197ebe488908df7d771798e8409805eba",
+      "bytes": 31569
+    },
+    {
+      "path": "evo2/backends/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "evo2/backends/linear_programming_backend.py",
+      "sha256": "5ed1bc38cec713ccf838a74ff71491e254e4342864bc2cbf05694401d8416c0a",
+      "bytes": 6047
+    },
+    {
+      "path": "evo2/benchmarks/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "evo2/benchmarks/episode_schema.py",
+      "sha256": "3df91be242641fe2759bea587de09042251236e6e6b595d33c4ae44179a78758",
+      "bytes": 2976
+    },
+    {
+      "path": "evo2/benchmarks/optimization_contracts.py",
+      "sha256": "8f0c7322d8c11929498e1f6806edb6a46d7cd8348c4ff5d63d49090f62d32a68",
+      "bytes": 41152
+    },
+    {
+      "path": "evo2/benchmarks/prompt_contracts.py",
+      "sha256": "b6a4f913669c626bf87bc93d04f648b794381778047f209665c5d83a9191531b",
+      "bytes": 34794
+    },
+    {
+      "path": "evo2/core/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "evo2/core/artifact_sandbox.py",
+      "sha256": "0c37f5c087821b3ae5de0bbd8287172187e8226a3eec20434926793aaaf58a28",
+      "bytes": 60837
+    },
+    {
+      "path": "evo2/core/artifacts.py",
+      "sha256": "f9b1adf91c520ceeee25e2ddeb9db07372140d4368faf74e1e7af6ad1df4822c",
+      "bytes": 47227
+    },
+    {
+      "path": "evo2/core/fitness.py",
+      "sha256": "4123ed023bc96ee42444ecddbffd770719febddf5e0cbea9ad25e28fd95d66c8",
+      "bytes": 2390
+    },
+    {
+      "path": "evo2/core/metrics.py",
+      "sha256": "ee97e59aa523b74e6d0b0d29d4348282e51568eae65179a8f4e19248f48b1708",
+      "bytes": 528
+    },
+    {
+      "path": "evo2/core/patches.py",
+      "sha256": "59fe7639698df3ed234f4a1df40099984e97d7525d68a7c0b11d992207abf70e",
+      "bytes": 339
+    },
+    {
+      "path": "evo2/core/population.py",
+      "sha256": "d0d4b1aba6c5f5047fd41e34f7fd1fe859d7833af04c1cb53a5aab7c58f9df75",
+      "bytes": 1330
+    },
+    {
+      "path": "evo2/core/solution.py",
+      "sha256": "2733568e75cbd81b9152bda520121e0abaefa478796aa2d149ba8586ada7a566",
+      "bytes": 376
+    },
+    {
+      "path": "evo2/core/template_optimizer.py",
+      "sha256": "cda36802cd80cf69e8d093114907eee1912757996088602f0c2a5e99994fb67a",
+      "bytes": 80769
+    },
+    {
+      "path": "evo2/core/universal_codec.py",
+      "sha256": "6a52317052f3a6527f1596611b50a696af1489dfe83021386cce4f39a6cf5cb9",
+      "bytes": 13022
+    },
+    {
+      "path": "evo2/core/verifier.py",
+      "sha256": "de1a7ffaf46692a7893c0b0e6a044a063ae5863fe53e84f8b05d532b11f70468",
+      "bytes": 227
+    },
+    {
+      "path": "evo2/evaluation/__init__.py",
+      "sha256": "23ecc06fea6cdd51e99d572a438bdd6ad3486e5e604c44d2c3c92a3c2b4be5bd",
+      "bytes": 54
+    },
+    {
+      "path": "evo2/evaluation/moea_metrics.py",
+      "sha256": "e14d43746ddd2a91841fe7df0bd0798d1abee7e2c7be17cd0bace94e27dffb56",
+      "bytes": 10182
+    },
+    {
+      "path": "evo2/evaluation/reference_solvers/__init__.py",
+      "sha256": "94ba546f699cd8a0abb04c022181a00293beccfba46a304a1cc4539455e481a2",
+      "bytes": 177
+    },
+    {
+      "path": "evo2/evaluation/reference_solvers/moea_reference.py",
+      "sha256": "5ac2b0062265d2a828ff14aa57621def3a03de2bda8a0188eff52f53e864b7cf",
+      "bytes": 41756
+    },
+    {
+      "path": "evo2/memory/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "evo2/memory/retrieval.py",
+      "sha256": "e4c8a931d4bc21803a810ec9fd0b1da1e0f58b7ff86d822bb918efebe6e7e355",
+      "bytes": 263
+    },
+    {
+      "path": "evo2/memory/schemas.py",
+      "sha256": "8111b938266fbbd3e824d604c602a0fe27a873a4eacac555a75f3670009bba54",
+      "bytes": 1055
+    },
+    {
+      "path": "evo2/memory/store.py",
+      "sha256": "f1021212a86a56f88fe387ed02ffcd9cb2674b67b681ae11145cf1c65626e725",
+      "bytes": 4220
+    },
+    {
+      "path": "evo2/skills/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "evo2/skills/base.py",
+      "sha256": "9d421e7daca61ad6ea37bf27d03ee429166b2d2a9c5f90c2ea9d07e886df5181",
+      "bytes": 1487
+    },
+    {
+      "path": "evo2/skills/catalog/README.md",
+      "sha256": "28ff43ab49b644d5c38015f4e6882a7e148ad4db546058c569b279a827bbbc08",
+      "bytes": 4766
+    },
+    {
+      "path": "evo2/skills/catalog/encoding_primitives/optional_selection_assignment_encoding_v1/SKILL.md",
+      "sha256": "830d090fc4ad864523d3696c3e248086e779b5b1e8302df387872614ae01efb2",
+      "bytes": 4743
+    },
+    {
+      "path": "evo2/skills/catalog/encoding_primitives/typed_compositional_encoding_v1/SKILL.md",
+      "sha256": "9b036636881e1bf99799593d611bb3277a6334abd53a1a2fad9843d8bf2946b6",
+      "bytes": 6859
+    },
+    {
+      "path": "evo2/skills/catalog/restart_methods/full_restart_v1/SKILL.md",
+      "sha256": "8a58d29fc2136e4c439a0eb40e1f2bb25a28753207338fd540d78dda8486174b",
+      "bytes": 4713
+    },
+    {
+      "path": "evo2/skills/catalog/restart_methods/warm_restart_v1/SKILL.md",
+      "sha256": "7f9aa06da6605bdb882ff3e62b71e8d9d60cbdc88e54b809ae0f2a6f90c9c8e2",
+      "bytes": 3908
+    },
+    {
+      "path": "evo2/skills/catalog/search_space_modes/typed_search_space_scaffold_v1/SKILL.md",
+      "sha256": "515cf540143a11a0b4256ba6bb6bf8f641c7490ebaf5ab1a56eb282d1ecf8554",
+      "bytes": 4682
+    },
+    {
+      "path": "evo2/skills/catalog/search_space_modes/typed_search_space_scaffold_v1/runtime_binding.json",
+      "sha256": "068216ab369533c5593fec97d1fe607c174a8d4a45903e5b84e3c8af2251f1fa",
+      "bytes": 1414
+    },
+    {
+      "path": "evo2/skills/catalog/solvers/artifact_repair/SKILL.md",
+      "sha256": "cd47b2ca30cf9f87ee537d4f45585a0a82b6d7816dbb8c3ac518e2e26bd08612",
+      "bytes": 2633
+    },
+    {
+      "path": "evo2/skills/catalog/solvers/artifact_repair/runtime_binding.json",
+      "sha256": "9d6d3a93bc02a6debadd812d129b9a31e15665c139a82dcbcdb14624b32407ff",
+      "bytes": 206
+    },
+    {
+      "path": "evo2/skills/catalog/solvers/ga_or_moea/SKILL.md",
+      "sha256": "ab0fa95a70027d5d2f387ca19b8daec41ac7584f9187100d810408ad85875dfe",
+      "bytes": 3632
+    },
+    {
+      "path": "evo2/skills/catalog/solvers/ga_or_moea/runtime_binding.json",
+      "sha256": "9b6b433098ebbd67aa61cedb0b7b37aeac54ad0b7fee6a18191b47d36ab7529c",
+      "bytes": 233
+    },
+    {
+      "path": "evo2/skills/catalog/solvers/linear_program_solver_v1/SKILL.md",
+      "sha256": "eb000078789f86ffb1b5a9459cf56cfd5ab6c90f930335427b6c9cecc8d8637d",
+      "bytes": 3076
+    },
+    {
+      "path": "evo2/skills/catalog/solvers/linear_program_solver_v1/runtime_binding.json",
+      "sha256": "7308c67f09ac4d6c8b995cf3b016e3ec3efdb860d793a216d6305ea8dabe7f7d",
+      "bytes": 269
+    },
+    {
+      "path": "evo2/skills/registry.py",
+      "sha256": "a4070989db9a523c6493bd2ed2cfefcb5d88d468fcc68f20f5b435172d6eac67",
+      "bytes": 957
+    },
+    {
+      "path": "evo2/skills/restart/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "evo2/skills/skill_catalog.py",
+      "sha256": "66257a7197ea53bcad7dc9314924da8180dc7282f2ecd6dc36cf71e8c93e87fe",
+      "bytes": 11436
+    },
+    {
+      "path": "evo2/skills/solver/__init__.py",
+      "sha256": "6a54a1f39462a98153e254a6f2c83d5d699df7df45e917f91b895ee255af8483",
+      "bytes": 130
+    },
+    {
+      "path": "evo2/skills/solver/linear_programming_solver.py",
+      "sha256": "89724762420dc596780373aa73243ac2fd4df64c2ef0e51941115b7d67c799d0",
+      "bytes": 15643
+    },
+    {
+      "path": "evo2/templates/__init__.py",
+      "sha256": "99130f63e538253a3019d8acc76d205c9ce7b180f1ed9f8974151c3796d1d167",
+      "bytes": 186
+    },
+    {
+      "path": "evo2/templates/fitness_template.py",
+      "sha256": "f0f9910c47f891260463a4eab499f6b15315d226cc5eee6dde0206417cecc545",
+      "bytes": 1437
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "f8e7192ee120b6a855c5fbe8c36f712abca851044c23e00ecf66f7d452bec64c",
+      "bytes": 666
+    },
+    {
+      "path": "scripts/README.md",
+      "sha256": "55f2d89e8fef49c29b788b5585015b7396fdb6da8eb862a1f81f37948af6a6e8",
+      "bytes": 2998
+    },
+    {
+      "path": "scripts/analysis/assemble_liveopt_restart_shadow_comparison.py",
+      "sha256": "8e06d7186b57c2938a209c22b235329a7699a1cd4f19689fda3cfb0e9cc71ad5",
+      "bytes": 26827
+    },
+    {
+      "path": "scripts/analysis/audit_liveopt_sequential_restart_policies.py",
+      "sha256": "a3da99f83708180d2ebd8a08ffd10f4c499ac20462eb5f36fe6866dbea52615a",
+      "bytes": 23182
+    },
+    {
+      "path": "scripts/analysis/audit_nldo_public_state_alignment.py",
+      "sha256": "1c4faf71a1760f154c5e618ef62518329076421a6623701af55b99f771bb4184",
+      "bytes": 7049
+    },
+    {
+      "path": "scripts/analysis/audit_nldo_reference_robustness.py",
+      "sha256": "1a459dfa7d4fd3526ee4d3bdb6f612b7013576e5ac89cd0806dfbdaa2cb57217",
+      "bytes": 19015
+    },
+    {
+      "path": "scripts/analysis/audit_semantic_restart_gate.py",
+      "sha256": "d5987a41ce69980fbaa0405c20b9a556a8bb389a311e80535c469dbef802998e",
+      "bytes": 11547
+    },
+    {
+      "path": "scripts/analysis/audit_table2_sequential_coverage.py",
+      "sha256": "ac7697ee72a441f3f0c5b684d3aadd1aaad6ad6d1c749ad8f33e5dfc8c98d5b4",
+      "bytes": 6226
+    },
+    {
+      "path": "scripts/analysis/build_liveopt_state_binding_challenge.py",
+      "sha256": "f5607c734df07f717b0a51a078815f90c2c761649853a57a0ecc43beade9634a",
+      "bytes": 23753
+    },
+    {
+      "path": "scripts/analysis/build_merged_pareto_reference_metrics.py",
+      "sha256": "ef18113a47fd2ed79c7de5f5f7ca169b5c610ad944f95286a73807365be8bb94",
+      "bytes": 11167
+    },
+    {
+      "path": "scripts/analysis/evaluate_green_agent_run.py",
+      "sha256": "465d9b0fcc0a5eebda60c178f9458f1614326eb0251f2d54910fd5532f83c47c",
+      "bytes": 21810
+    },
+    {
+      "path": "scripts/analysis/evaluate_reference_metrics.py",
+      "sha256": "9de5df8d84277556b7a5d5e7edc659c6cd78bee31f850a08bac8f9ea00d8778e",
+      "bytes": 65767
+    },
+    {
+      "path": "scripts/analysis/export_k27_cross_model_main.py",
+      "sha256": "2424393b1a2a6199a8f8f9c58a59925e93cfd65a3c1f06f439780b7d88aa961b",
+      "bytes": 6780
+    },
+    {
+      "path": "scripts/analysis/export_kimi_model_family_q2.py",
+      "sha256": "fce6a8d0906f08d159430ceff54bc56d39f52ea74c44d43ec35928bdcc0adb99",
+      "bytes": 11314
+    },
+    {
+      "path": "scripts/analysis/export_landscape_restart_shadow_baseline.py",
+      "sha256": "89c869acf9bc9962178ddf3545417d6aee65098267557713c5bb68f612f47811",
+      "bytes": 23471
+    },
+    {
+      "path": "scripts/analysis/export_liveopt_archive_cap_sensitivity.py",
+      "sha256": "17cf42558bfd104d309e6d1750d8f03f63145e87e760b6c5b71af558ddd5f038",
+      "bytes": 14069
+    },
+    {
+      "path": "scripts/analysis/export_liveopt_churn_discriminator.py",
+      "sha256": "a12eca676503f4e079f0dcc82b5360eedc65a0b2d1c841016cadfe342e801ca9",
+      "bytes": 8918
+    },
+    {
+      "path": "scripts/analysis/export_liveopt_controller_cost_summary.py",
+      "sha256": "d31819c2c7c2c2261b4121efa087e1ea2519599869aa8577704876ded6a8ce26",
+      "bytes": 7942
+    },
+    {
+      "path": "scripts/analysis/export_liveopt_controller_repeat_evidence.py",
+      "sha256": "b07cdc9fad5e4cb6979e8037a5cfb960e46094f85f3e02deafbe30e3bf053a1d",
+      "bytes": 24922
+    },
+    {
+      "path": "scripts/analysis/export_liveopt_hv_igd_trajectories.py",
+      "sha256": "c2f8d88848c6d5e8142630f53a4a743b9736c9810451f741a71fbf71dfe32cc8",
+      "bytes": 33752
+    },
+    {
+      "path": "scripts/analysis/export_liveopt_large_shift_case_study.py",
+      "sha256": "bc9d9ce8eb93b842dbb9e117bbf28ab0f53cc032eced51731b57abf858870b5c",
+      "bytes": 14290
+    },
+    {
+      "path": "scripts/analysis/export_liveopt_matched_ablation_paper.py",
+      "sha256": "ae76eab96ca8a150b26a16131af35cf64d63561462e27196d2380ec275dcd377",
+      "bytes": 9074
+    },
+    {
+      "path": "scripts/analysis/export_liveopt_real_patch_diff.py",
+      "sha256": "fd77719c6052e68823c6e76dbf03dd261e279d692cb763a56748cbaa1d708c40",
+      "bytes": 8901
+    },
+    {
+      "path": "scripts/analysis/export_liveopt_reference_robustness_table.py",
+      "sha256": "0ff074d57b1feaf26a65ae679e66815ea6fd5de6fe4c71c5434eddd9447568b2",
+      "bytes": 8071
+    },
+    {
+      "path": "scripts/analysis/export_liveopt_restart_selector_regret.py",
+      "sha256": "d8815ff0eef302cdd63c20e1393ba52390d9c01ed655e9757148b4ab631ec102",
+      "bytes": 23772
+    },
+    {
+      "path": "scripts/analysis/export_liveopt_restart_shadow_paper_tables.py",
+      "sha256": "3eaf3bdaaa95aa4ae6e5449cc19614e49a3a1661923ec6d5b7de2e5c6e0c1885",
+      "bytes": 7305
+    },
+    {
+      "path": "scripts/analysis/export_liveopt_state_binding_evidence.py",
+      "sha256": "f60f2d2997ba460c897f38de2767e3d9e7bdf3f374c865ce6863d10e96c7f52d",
+      "bytes": 15782
+    },
+    {
+      "path": "scripts/analysis/export_liveopt_state_transition_audit.py",
+      "sha256": "33b49b00b14509bf54c218a6d4e629d66bf0e8b4552b98dda2a5418b06ef244b",
+      "bytes": 33757
+    },
+    {
+      "path": "scripts/analysis/export_liveopt_structural_restart_control.py",
+      "sha256": "69e5d175fd89d5bdb014876d5dcdbf12727945fbb48e51da3230d1ba4b7c70d8",
+      "bytes": 12754
+    },
+    {
+      "path": "scripts/analysis/export_liveopt_tss_mechanism_evidence.py",
+      "sha256": "e9b1345e7d97bf6539a526471dd1f27ae57f5b03b9157f38434d4dab10d81b03",
+      "bytes": 16913
+    },
+    {
+      "path": "scripts/analysis/export_liveopt_tss_operator_control.py",
+      "sha256": "d782118eed05427a22d417061c99f990c07df0cc891352e4895b8b5ed47d51b7",
+      "bytes": 8028
+    },
+    {
+      "path": "scripts/analysis/export_main_dynamic_hv_heatmap.py",
+      "sha256": "58780abc38d20354026b376c12cb075193e7cfbbe5a0cfa1daee5c9d910eccbf",
+      "bytes": 17043
+    },
+    {
+      "path": "scripts/analysis/export_nldo_archive_diagnostics.py",
+      "sha256": "7a14e245d0d1a6255d0fb3de62497fad4ceab7e0182e6d79b03ce28f315768cd",
+      "bytes": 4613
+    },
+    {
+      "path": "scripts/analysis/export_nldo_benchmark_solution_cards.py",
+      "sha256": "79ecc214a8f2bfb2761cd7407ad03a6619b239f5d1adc6b960d54c5e0d2753c7",
+      "bytes": 8697
+    },
+    {
+      "path": "scripts/analysis/export_nldo_external_continuity_diagnostics.py",
+      "sha256": "dbec31ac50eef78d834e3f01df9fff62fc85816ef12d0cb69cb768612d6f3243",
+      "bytes": 6387
+    },
+    {
+      "path": "scripts/analysis/export_nldo_reference_sensitivity.py",
+      "sha256": "4818a5c4f09bece83eaeae5aad80e1bcdc4d6642be93034e936e34ea87e160e3",
+      "bytes": 6888
+    },
+    {
+      "path": "scripts/analysis/export_nldo_update_strata.py",
+      "sha256": "f1381b2c55bb9585e81baf3b8bdfc78ca6d97fea827fe1ddbfce06af5851d1cd",
+      "bytes": 13489
+    },
+    {
+      "path": "scripts/analysis/export_nldo_visual_stage_tables.py",
+      "sha256": "0a77e4d4dbec4d8d26bd3c2cbdc1c9941bf0ca9ded2012511731bb39c15da0e9",
+      "bytes": 27552
+    },
+    {
+      "path": "scripts/analysis/export_p010_model_family_stability.py",
+      "sha256": "862a41fc9eb774f6f80453f899e8a5f969d76f9c8d0888704d0f8a319521ae2a",
+      "bytes": 4677
+    },
+    {
+      "path": "scripts/analysis/export_persistent_react_failure_attribution.py",
+      "sha256": "a9b84a7d9eb6eb91815daffbdcdddbd62cb76852c8dda4bff218248d2bb71704",
+      "bytes": 7442
+    },
+    {
+      "path": "scripts/analysis/export_public_evaluation_paper.py",
+      "sha256": "95206f6384a9467a9c3462d42725a4e3c227669f246f4d2b77684da8539884cd",
+      "bytes": 7158
+    },
+    {
+      "path": "scripts/analysis/export_table2_model_family_comparison.py",
+      "sha256": "4d31ec21cfd92f24aefe6372ad0cb3671478445d7b274586a632de9d8770d7b5",
+      "bytes": 5354
+    },
+    {
+      "path": "scripts/analysis/paper_plot_style.py",
+      "sha256": "7a964bd78896cfd5c9d558996b9aba968cbbee2695607a5b4b70fcab53e2716c",
+      "bytes": 701
+    },
+    {
+      "path": "scripts/analysis/plot_liveopt_restart_results.py",
+      "sha256": "d16300fbba80d1c4266910df39a4ea5f4d1fd1ab2c4bc1d7677ec1681837a16c",
+      "bytes": 19045
+    },
+    {
+      "path": "scripts/analysis/plot_paper_static_dynamic_ablation.py",
+      "sha256": "a3e4b55d83912d5650f227c158561800fcee48715473165e856ef2eca0ddc628",
+      "bytes": 9150
+    },
+    {
+      "path": "scripts/analysis/rebuild_moea_reference_stage_grid.py",
+      "sha256": "1485d7c1389df315501311848d940a7407f48033aab1256e0ca7983269595f9d",
+      "bytes": 13502
+    },
+    {
+      "path": "scripts/analysis/rebuild_scalar_reference_stage_grid.py",
+      "sha256": "b7bd9d6058075abfc8b92b8e5dd0ba44a5665c64d4a8b0ee71f25172f07116a1",
+      "bytes": 14586
+    },
+    {
+      "path": "scripts/analysis/replay_liveopt_state_binding_formal.py",
+      "sha256": "a94cf6831c1229dd14f80d4b1ccf4a14fae57896f8dd5f302629815895f5bcb1",
+      "bytes": 20060
+    },
+    {
+      "path": "scripts/analysis/rescore_dynamic_public_baseline_stage_rows.py",
+      "sha256": "7f74cf3abc5e44bd74367de6a19333cfcd745af7af45cf900bf2bf023cb13ed3",
+      "bytes": 9670
+    },
+    {
+      "path": "scripts/analysis/run_liveopt_churn_discriminator.py",
+      "sha256": "7d3ec25ec123d3e02541bdeb3407525893447726f2d25ddf491f72dc33fa3645",
+      "bytes": 35517
+    },
+    {
+      "path": "scripts/analysis/summarize_liveopt_restart_comparison.py",
+      "sha256": "ee286f7026070e07cdbc33fbda4a915ec33e604bc189d952d43ed9d671ca2411",
+      "bytes": 12460
+    },
+    {
+      "path": "scripts/baselines/persistent_state_lineage.py",
+      "sha256": "a8bfc0b6bf6b546060b8a7fd8572c84c39633f19bb1d92581bd9455c509abc2e",
+      "bytes": 4211
+    },
+    {
+      "path": "scripts/baselines/prepare_static_calibration_manifest.py",
+      "sha256": "c4aab4de20b0fa04d797bbb31286c82fb66b843a02c844d4e3f571737b2d6fc4",
+      "bytes": 9483
+    },
+    {
+      "path": "scripts/baselines/run_nldo_dynamic_public_baselines.py",
+      "sha256": "e32d127417eb39d9524b87a3176f236a286b0a8eb669acc5d4a04e5f5b39923e",
+      "bytes": 56648
+    },
+    {
+      "path": "scripts/baselines/run_static_calibration.py",
+      "sha256": "4899505bb3807c909edc433b5d3d77b387aee5a5bb262add702a04cb4604892f",
+      "bytes": 116091
+    },
+    {
+      "path": "scripts/baselines/run_static_calibration_sharded.py",
+      "sha256": "1278b4cc3ab1e28c6adead4e2c47dfd67e8b7f0a9515332b8b3e180289cabaf5",
+      "bytes": 6879
+    },
+    {
+      "path": "scripts/baselines/summarize_static_calibration_runs.py",
+      "sha256": "0b4ec66346b87d75c614d3404a115fb86cd70823793a3a8d39a9b413b86344c7",
+      "bytes": 12186
+    },
+    {
+      "path": "scripts/check_release_contents.py",
+      "sha256": "831751bfa354174897b892c72d2044455fda851331b2edecf0542d7c2f49c5ad",
+      "bytes": 2481
+    },
+    {
+      "path": "scripts/experiments/export_dynamic_public_baseline_view_summary.py",
+      "sha256": "34e91c5e068589768566b3ed6a4d3c512199e5bbb8cc65062c637a123e57bb5e",
+      "bytes": 8138
+    },
+    {
+      "path": "scripts/experiments/export_liveopt_current_evidence_tables.py",
+      "sha256": "95746fc7ed8cb8043f741537f154dec288cf7cef5bc2a3f3fd5564dd2e17cf4e",
+      "bytes": 18736
+    },
+    {
+      "path": "scripts/experiments/export_liveopt_representative_ablation_rows.py",
+      "sha256": "e0f8ec8bde8c9835304a4de67928e7e9ca4b77ef7aa805b6ce6b6d703955c27b",
+      "bytes": 4446
+    },
+    {
+      "path": "scripts/experiments/merge_dynamic_public_stage_reruns.py",
+      "sha256": "0c59ebf6e8d127d196a26a4eb3465dc8fd573b8db0b5b79df2e6f04c9bdfd3b0",
+      "bytes": 4393
+    },
+    {
+      "path": "scripts/experiments/merge_nldo_episode_runs.py",
+      "sha256": "614e32c264f2fc4dc289c5e95e2932fdb513dd9e1ec655feda40463bc38c72d3",
+      "bytes": 5446
+    },
+    {
+      "path": "scripts/experiments/run_table2_model_family_q2.py",
+      "sha256": "251201fce5cb3ecb6c3d2d077ba4ef6dd8c77993e00fbe0621f09da013e1acee",
+      "bytes": 23318
+    },
+    {
+      "path": "scripts/generate_moea_references.py",
+      "sha256": "513428856ea15c7c3acc15b8ea6f7587fc3006a61eb3963d2a047e5053a13df0",
+      "bytes": 19283
+    },
+    {
+      "path": "scripts/llm_tests/replay_liveopt_dynamic_nldo_artifacts.py",
+      "sha256": "537d1c882c95aef4bfa25a8fc320c94f5f7ef01e00d2df72c26e9c1b423d3c49",
+      "bytes": 69854
+    },
+    {
+      "path": "scripts/llm_tests/run_liveopt_dynamic_nldo_benchmark_full.py",
+      "sha256": "94d1df714cf5d2b906847826a62cf3c551ab5a6bff558b8615070a695b4d3734",
+      "bytes": 51084
+    },
+    {
+      "path": "scripts/llm_tests/run_liveopt_dynamic_scaffold_smoke.py",
+      "sha256": "a010c9b365060719a423fb95583099044c022d4335c3df6f376f739f19daa910",
+      "bytes": 14011
+    },
+    {
+      "path": "scripts/llm_tests/run_liveopt_state_binding_controller.py",
+      "sha256": "53f09716deed9933792a2e41aac4bb009b3c24ad6824c5ea2b4dc820efdd3482",
+      "bytes": 18396
+    },
+    {
+      "path": "scripts/llm_tests/run_liveopt_workbench_benchmark_micro.py",
+      "sha256": "84ed18366615f8a1dbaf99ea956313b6b78d7a32360699c5c1a08f817bd95826",
+      "bytes": 13394
+    },
+    {
+      "path": "scripts/materialize_cloud_scheduling_mo.py",
+      "sha256": "0b78e54acab19998d4803c2e24142abe415bb1360c0c6b46e88618ea1e089f13",
+      "bytes": 37484
+    },
+    {
+      "path": "scripts/materialize_cobench_exact_small.py",
+      "sha256": "76c3ef739b501a0cacf3f43f8e4d13c864d715d084adfa93bc0a2770f2c6c351",
+      "bytes": 29993
+    },
+    {
+      "path": "scripts/materialize_fjsp_exact_small.py",
+      "sha256": "bcd0e32b7aa1be0a0aad5e5450939403a93bed8b18cb5c718406c07fd9c72334",
+      "bytes": 21244
+    },
+    {
+      "path": "scripts/materialize_green_vrp_mo.py",
+      "sha256": "b7a6dae91ad73a52cbfcf5a8762afaa90c069059e34492ca49c2c4600eb07aa7",
+      "bytes": 37243
+    },
+    {
+      "path": "scripts/materialize_inrc_realistic_dynamic.py",
+      "sha256": "63e2cb2e002f965f5f9bfe1a22742bc7782a2d34ae273c2d54bee21620c82918",
+      "bytes": 25280
+    },
+    {
+      "path": "scripts/materialize_nldo_public_csv.py",
+      "sha256": "83217862acd00695aba5f366553aa64ad8fcf0f9f8eff3cccd94fe15c99af562",
+      "bytes": 12568
+    },
+    {
+      "path": "scripts/materialize_public_csv_for_green_vrp.py",
+      "sha256": "bf66aea50d780733aa7c6d643703ef227e5244f9331c3fc6419485d7f35a20f6",
+      "bytes": 5721
+    },
+    {
+      "path": "scripts/materialize_public_csv_for_remaining_benchmarks.py",
+      "sha256": "5f589f2648779a7a8e81fa674f02636ab0ff1bf2e26cefb4ae6f2c8928ed0d67",
+      "bytes": 18543
+    },
+    {
+      "path": "tests/conftest.py",
+      "sha256": "a59104dc0ac7132bf730cb00165ee3ce657a81116d5a636399e9693a9342b737",
+      "bytes": 66
+    },
+    {
+      "path": "tests/test_churn_discriminator.py",
+      "sha256": "5b2091ef560fc84c68530995de35f4325a19f1c965048f562977b3766e182345",
+      "bytes": 9714
+    },
+    {
+      "path": "tests/test_deepseek_client.py",
+      "sha256": "78bb726ace799b8de3a84e6857e6e32963ad0cf73fd43cda871d4a9a3622a962",
+      "bytes": 12750
+    },
+    {
+      "path": "tests/test_demo_chat.py",
+      "sha256": "f85238a73f00446ba22e52129438dedd54bb791e5e220d8a23a00725d7ef5a19",
+      "bytes": 8137
+    },
+    {
+      "path": "tests/test_demo_ingest.py",
+      "sha256": "997b01c2445bca58df184485f8a3baa887a1f1499f137e5e8cafda7d8bfa3c39",
+      "bytes": 11445
+    },
+    {
+      "path": "tests/test_demo_session.py",
+      "sha256": "bf830bb9758771cc30a0b862e4943730d464d233e7d8af804c48e47bebda280b",
+      "bytes": 4383
+    },
+    {
+      "path": "tests/test_dynamic_public_baseline_view_summary.py",
+      "sha256": "69fe74a0871ea6e60ef2a6757da82bd96c3685d9aa72ee7cf184e247e23fca5e",
+      "bytes": 1084
+    },
+    {
+      "path": "tests/test_dynamic_public_provider_resume.py",
+      "sha256": "aced7c0edaaf3e849bda8c5529340f7ad7d7d9d8d8d7822a610b34f4f6b3044d",
+      "bytes": 11241
+    },
+    {
+      "path": "tests/test_export_liveopt_large_shift_case_study.py",
+      "sha256": "a7335d962b5da18ce00c2944ca8b19e5736e489451465b51cabdd3c214041596",
+      "bytes": 961
+    },
+    {
+      "path": "tests/test_generic_workbench.py",
+      "sha256": "9118eead9bad2fb5b87226a3886c8d6d4c0074ad554aabea446b60b161ee4bf9",
+      "bytes": 6258
+    },
+    {
+      "path": "tests/test_kimi_client.py",
+      "sha256": "c2ed47405e9530c4884fb421a65031f2d10b1475bdf682286b5119d1e2aa1ca3",
+      "bytes": 18609
+    },
+    {
+      "path": "tests/test_kimi_quota_checkpoint.py",
+      "sha256": "7f48db6700e1ce37ee19a37416b20d702a8f6b6c5645ecc5dbea034883d94ee8",
+      "bytes": 3756
+    },
+    {
+      "path": "tests/test_late_regime_materialization.py",
+      "sha256": "f43649d53305d1d314e04ff2256d285f007265e3840eabc178d88162b993612a",
+      "bytes": 10122
+    },
+    {
+      "path": "tests/test_liveopt_controller_cost_summary.py",
+      "sha256": "bd2f1fc11c03e3d8cf078aa95473d1695528ff3558b4f9daaf53dcdc2042856d",
+      "bytes": 2143
+    },
+    {
+      "path": "tests/test_liveopt_dynamic_runner.py",
+      "sha256": "fdd042608467d9b9c3d0b1b6eca9cf699d03428f9c23586fee431ffa1cc14b36",
+      "bytes": 33279
+    },
+    {
+      "path": "tests/test_liveopt_evidence_table_export.py",
+      "sha256": "2962e568d6e6a8ea1b819adefa7dd5463c6000ee728dff0120f7f2833c2eaa28",
+      "bytes": 4098
+    },
+    {
+      "path": "tests/test_liveopt_experiment_config.py",
+      "sha256": "0bee72b8c416e079cfe98c9a11da1eea1a598e88174fbac504ff32b8077384c8",
+      "bytes": 1358
+    },
+    {
+      "path": "tests/test_liveopt_metric_trace_reference.py",
+      "sha256": "ff31178cab15e142b4ab5fe22375e79372d00cd7c6add187ecd61f2b4f2874af",
+      "bytes": 4097
+    },
+    {
+      "path": "tests/test_liveopt_restart_shadow_assembly.py",
+      "sha256": "c5f57763e74b960202994f7f2d4f0c47be300345d18dbe82602791847d61fbb8",
+      "bytes": 2019
+    },
+    {
+      "path": "tests/test_liveopt_state_binding.py",
+      "sha256": "99f98b4255bb85093ba8a5fceb4ed4b62456c0fe3974a3b9713addce4074d53d",
+      "bytes": 10099
+    },
+    {
+      "path": "tests/test_liveopt_workbench_generator.py",
+      "sha256": "f499820ee54611df751194c4b7fcdf11940f5e186cd627ee42b62885642e6dcc",
+      "bytes": 46673
+    },
+    {
+      "path": "tests/test_merge_nldo_episode_runs.py",
+      "sha256": "c0fa6e20d6f6e44097b5802827997e181c505b2dd8237dfc6f87777a8d2ec17b",
+      "bytes": 761
+    },
+    {
+      "path": "tests/test_moea_metrics.py",
+      "sha256": "aafdca85eeb90836627c10b53a94c0804e11c10d1c93d32f4b5818bf0d753563",
+      "bytes": 2194
+    },
+    {
+      "path": "tests/test_moea_reference.py",
+      "sha256": "181018df4fe22a4adff57507f7047cf8eaeb8c70fe6149fbdab306283aa1512d",
+      "bytes": 3886
+    },
+    {
+      "path": "tests/test_nldo_public_state_alignment.py",
+      "sha256": "bd1ded6b1df230d6956f3b301150ab247e844c36ce38c78ce3563070188ed3d0",
+      "bytes": 463
+    },
+    {
+      "path": "tests/test_nldo_strong_reference_validation.py",
+      "sha256": "f41bfcb3e39ccb96940c875ce91e4b999fc8233330b00e58fdc07c2409e1b57d",
+      "bytes": 1646
+    },
+    {
+      "path": "tests/test_react_optimai_baselines.py",
+      "sha256": "d6224b71321d09375a97e55ec1484f192c5b92c44becb4f63dcf3c0f5560e755",
+      "bytes": 5655
+    },
+    {
+      "path": "tests/test_reference_metric_canonicalization.py",
+      "sha256": "f47e63bdc80aab51fbb0a541049921033cb1de4f99fc1f44571b8aaa6aef9ed5",
+      "bytes": 3847
+    },
+    {
+      "path": "tests/test_reference_metric_missing_suffix.py",
+      "sha256": "9604125b0536d362024b74a8c1d8961959c8e4555d46a6c729607e266e7f8066",
+      "bytes": 1118
+    },
+    {
+      "path": "tests/test_semantic_restart_gate.py",
+      "sha256": "ac9f8ba3628f553e1f9d0b08e7f384014869a4c340aff4cf9d8253d8f6e4dac4",
+      "bytes": 11953
+    },
+    {
+      "path": "tests/test_static_calibration_runner.py",
+      "sha256": "0df960285064fcd7e3ae511c058728e70a533c74796ca720c77366fad8283c78",
+      "bytes": 32448
+    },
+    {
+      "path": "tests/test_template_optimizer_archive.py",
+      "sha256": "c0baedc3eb130147c3ed9c3f95b915978470f645bca9b20ef4d3ccad7e19084f",
+      "bytes": 1645
+    },
+    {
+      "path": "tests/test_template_optimizer_variation.py",
+      "sha256": "a6b4a0b3512d695361b58ac8aadd3ea18fbc1f2e10ffe079fbcab4c4e48071e6",
+      "bytes": 1832
+    }
+  ],
+  "revision_note": "2026-12-28: add the demo video; remove an expired demo link.",
+  "release_scope": "code, tests, benchmark inputs, runtime assets, installation documentation"
+}

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nldo"
+version = "1.0.0"
+description = "NLDO: a natural-language dynamic optimization benchmark"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "ISC" }
+dependencies = []
+
+[project.scripts]
+nldo = "nldo.__main__:main"
+
+[tool.setuptools]
+packages = ["nldo"]
+
+[tool.setuptools.package-data]
+nldo = ["data/**/*"]
